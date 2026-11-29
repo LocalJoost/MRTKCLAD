@@ -1,0 +1,16 @@
+{
+  "name": "LocalJoost.MRTKCLAD.Editor.Tests",
+  "rootNamespace": "LocalJoost.MRTKCLAD.Tests",
+  "references": ["LocalJoost.MRTKCLAD.Editor", "MixedReality.Toolkit.Core", "MixedReality.Toolkit.Input", "MixedReality.Toolkit.UXCore", "MixedReality.Toolkit.SpatialManipulation", "Unity.XR.Interaction.Toolkit", "Unity.InputSystem", "Unity.TextMeshPro", "Unity.ugui", "Unity.Pipeline", "Unity.Pipeline.Attributes"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS", "MRTKCLAD_MRTK_INPUT", "MRTKCLAD_MRTK_UX", "MRTKCLAD_MRTK_SPATIAL"],
+  "versionDefines": [
+    { "name": "org.mixedrealitytoolkit.input", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_INPUT" },
+    { "name": "org.mixedrealitytoolkit.uxcore", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_UX" },
+    { "name": "org.mixedrealitytoolkit.spatialmanipulation", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_SPATIAL" }
+  ],
+  "autoReferenced": false
+}

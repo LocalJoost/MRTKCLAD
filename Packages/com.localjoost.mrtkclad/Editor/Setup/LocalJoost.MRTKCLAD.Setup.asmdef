@@ -1,0 +1,11 @@
+{
+  "name": "LocalJoost.MRTKCLAD.Setup",
+  "rootNamespace": "LocalJoost.MRTKCLAD.Setup",
+  "includePlatforms": ["Editor"],
+  "versionDefines": [
+    { "name": "org.mixedrealitytoolkit.input", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_INPUT" },
+    { "name": "org.mixedrealitytoolkit.uxcore", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_UX" },
+    { "name": "org.mixedrealitytoolkit.spatialmanipulation", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_SPATIAL" }
+  ],
+  "autoReferenced": false
+}

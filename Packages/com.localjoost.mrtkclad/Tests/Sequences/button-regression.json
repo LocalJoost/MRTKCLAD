@@ -1,0 +1,20 @@
+{
+  "name": "Button and rotated-button regression",
+  "timeoutSeconds": 120,
+  "steps": [
+    { "action": "Camera", "position": { "x": 0, "y": 0, "z": 0 }, "rotation": { "x": 0, "y": 0, "z": 0 } },
+    { "action": "Assert", "target": "ToggleButton", "toggled": false, "clicks": 0 },
+    { "action": "Poke", "target": "ToggleButton" },
+    { "action": "Assert", "target": "ToggleButton", "toggled": true, "clicks": 1 },
+    { "action": "Poke", "target": "ToggleButton", "hand": "Left" },
+    { "action": "Assert", "target": "ToggleButton", "toggled": false, "clicks": 2 },
+    { "action": "HideHand", "hand": "Left" },
+    { "action": "Gaze", "target": "RotatedButton" },
+    { "action": "LookAt", "target": "RotatedButton" },
+    { "action": "Poke", "target": "RotatedButton" },
+    { "action": "Assert", "target": "RotatedButton", "toggled": true, "clicks": 1 },
+    { "action": "Poke", "target": "RotatedButton" },
+    { "action": "Assert", "target": "RotatedButton", "toggled": false, "clicks": 2 },
+    { "action": "HideHand" }
+  ]
+}

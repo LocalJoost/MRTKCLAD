@@ -1,0 +1,19 @@
+{
+  "name": "Hands: grab, move, rotate and scale the crate",
+  "timeoutSeconds": 120,
+  "steps": [
+    { "action": "Camera", "position": { "x": 1, "y": 0, "z": 0 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "description": "Stand in front of the Hands station" },
+    { "action": "Assert", "target": "text:Crate is off the pad", "exists": true, "description": "The crate starts off the pad" },
+    { "action": "Drag", "target": "Crate", "position": { "x": 1.1, "y": 0.075, "z": 0.45 }, "tolerance": 0.01, "angleTolerance": 10, "description": "Grab the crate with one hand and carry it onto the pad" },
+    { "action": "WaitUntil", "target": "text:Crate is on the pad", "exists": true, "description": "The station notices the crate on the pad" },
+    { "action": "HideHand", "description": "Lower the right hand" },
+    { "action": "Rotate", "target": "Crate", "degrees": 45, "angleTolerance": 5, "description": "Turn the crate 45 degrees with two hands" },
+    { "action": "Scale", "target": "Crate", "factor": 1.5, "tolerance": 0.01, "description": "Make the crate half again as big with two hands" },
+    { "action": "Assert", "target": "Crate", "scale": { "x": 0.105, "y": 0.105, "z": 0.105 }, "tolerance": 0.01, "description": "The crate is now about 10.5 cm" },
+    { "action": "Screenshot", "description": "Keep a picture of the big, turned crate on the pad" },
+    { "action": "Poke", "target": "Reset Button", "description": "Press Reset" },
+    { "action": "WaitUntil", "target": "text:Crate is off the pad", "exists": true, "description": "Reset moved the crate off the pad" },
+    { "action": "Assert", "target": "Crate", "scale": { "x": 0.07, "y": 0.07, "z": 0.07 }, "description": "Reset restored the original size" },
+    { "action": "HideHand", "description": "Lower the right hand" }
+  ]
+}

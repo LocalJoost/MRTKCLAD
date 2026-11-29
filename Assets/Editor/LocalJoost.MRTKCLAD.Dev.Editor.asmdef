@@ -1,0 +1,14 @@
+{
+  "name": "LocalJoost.MRTKCLAD.Dev.Editor",
+  "rootNamespace": "LocalJoost.MRTKCLAD.Dev",
+  "references": [
+	"LocalJoost.MRTKCLAD.Samples",
+	"MixedReality.Toolkit.Core",
+	"MixedReality.Toolkit.UXCore",
+	"MixedReality.Toolkit.SpatialManipulation",
+	"Unity.TextMeshPro",
+	"Unity.XR.Interaction.Toolkit"
+  ],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

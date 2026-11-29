@@ -1,0 +1,30 @@
+{
+  "name": "Buttons from a distance: the same panel with hand rays",
+  "timeoutSeconds": 90,
+  "steps": [
+    { "action": "Camera", "position": { "x": 0, "y": 0, "z": -0.8 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "description": "Step back from the Buttons station, out of reach" },
+    { "action": "Assert", "target": "text:Lamp is off", "exists": true, "description": "The lamp starts switched off" },
+    { "action": "Hand", "anchor": "Device", "position": { "x": 0.12, "y": -0.12, "z": -0.5 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "shape": "Open", "description": "Raise the right hand" },
+    { "action": "AimHand", "target": "Red Button", "description": "Point the right hand ray at Red" },
+    { "action": "Pinch", "description": "Air tap Red while the power is off" },
+    { "action": "Assert", "target": "text:Lamp is off", "exists": true, "description": "Red did nothing: the colour buttons need power" },
+    { "action": "AimHand", "target": "Power Button", "description": "Point the ray at Power" },
+    { "action": "Pinch", "description": "Air tap Power" },
+    { "action": "Assert", "target": "Power Button", "toggled": true, "description": "Power is now on" },
+    { "action": "WaitUntil", "target": "text:Lamp is white", "exists": true, "description": "The lamp lights up white" },
+    { "action": "AimHand", "target": "Red Button", "description": "Point the ray at Red again" },
+    { "action": "Pinch", "description": "Air tap Red, now with power" },
+    { "action": "WaitUntil", "target": "text:Lamp is red", "exists": true, "description": "The lamp turns red" },
+    { "action": "HideHand", "description": "Lower the right hand" },
+    { "action": "Hand", "hand": "Left", "anchor": "Device", "position": { "x": -0.12, "y": -0.12, "z": -0.5 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "shape": "Open", "description": "Raise the left hand" },
+    { "action": "AimHand", "hand": "Left", "target": "Blue Button", "description": "Point the left hand ray at Blue" },
+    { "action": "Screenshot", "description": "Keep a picture of the left hand ray on Blue" },
+    { "action": "Pinch", "hand": "Left", "description": "Air tap Blue with the left hand" },
+    { "action": "WaitUntil", "target": "text:Lamp is blue", "exists": true, "description": "The left hand ray works too: the lamp turns blue" },
+    { "action": "AimHand", "hand": "Left", "target": "Power Button", "description": "Point the left hand ray at Power" },
+    { "action": "Pinch", "hand": "Left", "description": "Air tap Power to switch it off" },
+    { "action": "WaitUntil", "target": "text:Lamp is off", "exists": true, "description": "The lamp is off, as at the start" },
+    { "action": "Assert", "target": "Power Button", "toggled": false, "description": "Power is back in its starting state" },
+    { "action": "HideHand", "hand": "Left", "description": "Lower the left hand" }
+  ]
+}

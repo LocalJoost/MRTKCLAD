@@ -1,0 +1,16 @@
+{
+  "name": "LocalJoost.MRTKCLAD.Samples",
+  "rootNamespace": "LocalJoost.MRTKCLAD.Samples",
+  "references": [
+	"MixedReality.Toolkit.Core",
+	"MixedReality.Toolkit.Input",
+	"MixedReality.Toolkit.SpatialManipulation",
+	"MixedReality.Toolkit.UXCore",
+	"Unity.TextMeshPro"
+  ],
+  "defineConstraints": ["MRTKCLAD_MRTK_UX"],
+  "versionDefines": [
+	{ "name": "org.mixedrealitytoolkit.uxcore", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_UX" }
+  ],
+  "autoReferenced": false
+}

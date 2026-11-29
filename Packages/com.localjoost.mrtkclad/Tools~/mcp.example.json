@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mrtkclad": {
+      "command": "unity",
+      "args": ["mcp", "--tools", "clad_*,game_view,scene_view,start,stop,pause,get_hierarchy,list_open,capture_game_view,capture_scene_view,editor_playmode_start,editor_playmode_stop,editor_playmode_pause,scene_get_hierarchy,scene_list_open"]
+    }
+  }
+}

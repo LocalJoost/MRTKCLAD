@@ -1,0 +1,24 @@
+{
+  "name": "Buttons: power gates the colour buttons",
+  "timeoutSeconds": 90,
+  "steps": [
+    { "action": "Camera", "position": { "x": 0, "y": 0, "z": 0 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "description": "Stand in front of the Buttons station" },
+    { "action": "Assert", "target": "text:Lamp is off", "exists": true, "description": "The lamp starts switched off" },
+    { "action": "Poke", "target": "Red Button", "description": "Press Red while the power is off" },
+    { "action": "Assert", "target": "text:Lamp is off", "exists": true, "description": "Red did nothing: the colour buttons need power" },
+    { "action": "Poke", "target": "Power Button", "description": "Switch the power on" },
+    { "action": "Assert", "target": "Power Button", "toggled": true, "description": "Power is a toggle and is now on" },
+    { "action": "WaitUntil", "target": "text:Lamp is white", "exists": true, "description": "The lamp lights up white" },
+    { "action": "Poke", "target": "Red Button", "description": "Press Red again, now with power" },
+    { "action": "WaitUntil", "target": "text:Lamp is red", "exists": true, "description": "The lamp turns red" },
+    { "action": "HideHand", "description": "Lower the right hand" },
+    { "action": "Poke", "target": "Blue Button", "hand": "Left", "description": "Press Blue with the left hand" },
+    { "action": "WaitUntil", "target": "text:Lamp is blue", "exists": true, "description": "The left hand works too: the lamp turns blue" },
+    { "action": "HideHand", "hand": "Left", "description": "Lower the left hand" },
+    { "action": "Screenshot", "description": "Keep a picture of the blue lamp" },
+    { "action": "Poke", "target": "Power Button", "description": "Switch the power off again" },
+    { "action": "WaitUntil", "target": "text:Lamp is off", "exists": true, "description": "The lamp is off, as at the start" },
+    { "action": "Assert", "target": "Power Button", "toggled": false, "description": "Power is back in its starting state" },
+    { "action": "HideHand", "description": "Lower the right hand" }
+  ]
+}

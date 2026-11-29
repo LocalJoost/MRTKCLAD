@@ -1,0 +1,41 @@
+{
+  "name": "com.localjoost.mrtkclad",
+  "version": "1.0.0",
+  "displayName": "MRTKCLAD",
+  "description": "Lets a coding agent or test script drive real MRTK3 interactions in the Unity Editor: articulated hands, eye gaze, head, voice, assertions and screenshots, through Unity Pipeline commands and MCP. Requires MRTK3 (input, UX core and spatial manipulation) in the project; without it the package stays inactive.",
+  "unity": "6000.0",
+  "license": "MIT",
+  "documentationUrl": "https://github.com/LocalJoost/MRTKCLAD#readme",
+  "changelogUrl": "https://github.com/LocalJoost/MRTKCLAD/blob/main/Packages/com.localjoost.mrtkclad/CHANGELOG.md",
+  "licensesUrl": "https://github.com/LocalJoost/MRTKCLAD/blob/main/LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LocalJoost/MRTKCLAD.git"
+  },
+  "author": {
+    "name": "LocalJoost",
+    "url": "https://localjoost.github.io"
+  },
+  "keywords": [
+    "mrtk",
+    "mrtk3",
+    "mixed reality",
+    "xr",
+    "testing",
+    "automation",
+    "mcp",
+    "agent"
+  ],
+  "dependencies": {
+    "com.unity.pipeline": "1.0.1",
+    "com.unity.nuget.newtonsoft-json": "3.2.1",
+    "com.unity.ugui": "2.0.0"
+  },
+  "samples": [
+    {
+      "displayName": "Interaction Demos",
+      "description": "Four MRTK3 stations (buttons, hands, hand menu, hand gestures) with ready-made test sequences for near and far (hand ray) interaction. Needs MRTK3 UX components.",
+      "path": "Samples~/InteractionDemos"
+    }
+  ]
+}
