@@ -10,14 +10,14 @@
 	package's Samples~ through Package Manager, so run scripts/Sync-Sample.ps1 first when the sample changed.
 
 .PARAMETER Projects
-	Project folders. Defaults to the main project and TestProjects/MRTK3.
+	Project folders. Defaults to the main project and MRTKCLAD-MRTK3.
 
 .PARAMETER Skip
 	Parts to leave out: EditMode, Live, Demos.
 
 .EXAMPLE
 	scripts\Test-All.ps1
-	scripts\Test-All.ps1 -Projects TestProjects\MRTK3 -Skip Live
+	scripts\Test-All.ps1 -Projects MRTKCLAD-MRTK3 -Skip Live
 #>
 [CmdletBinding()]
 param(
@@ -26,7 +26,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-if (-not $Projects) { $Projects = @($root, (Join-Path $root 'TestProjects\MRTK3')) }
+if (-not $Projects) { $Projects = @($root, (Join-Path $root 'MRTKCLAD-MRTK3')) }
 $package = Join-Path $root 'Packages\com.localjoost.mrtkclad'
 $tools = Join-Path $package 'Tools~'
 $version = (Get-Content (Join-Path $package 'package.json') -Raw | ConvertFrom-Json).version

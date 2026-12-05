@@ -8,14 +8,14 @@
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
 
-# Test projects for other MRTK versions: same generated folders, plus the sample copy that scripts/Import-Sample.ps1 puts there.
-/TestProjects/*/[Ll]ibrary/
-/TestProjects/*/[Tt]emp/
-/TestProjects/*/[Oo]bj/
-/TestProjects/*/[Ll]ogs/
-/TestProjects/*/[Uu]ser[Ss]ettings/
-/TestProjects/*/Assets/Samples/
-/TestProjects/*/Assets/Samples.meta
+# The project for MRTK 3.x: same generated folders, plus the sample copy that Package Manager imports there.
+/MRTKCLAD-MRTK3/[Ll]ibrary/
+/MRTKCLAD-MRTK3/[Tt]emp/
+/MRTKCLAD-MRTK3/[Oo]bj/
+/MRTKCLAD-MRTK3/[Ll]ogs/
+/MRTKCLAD-MRTK3/[Uu]ser[Ss]ettings/
+/MRTKCLAD-MRTK3/Assets/Samples/
+/MRTKCLAD-MRTK3/Assets/Samples.meta
 
 *.csproj
 *.sln

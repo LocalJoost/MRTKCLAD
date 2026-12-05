@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "com.localjoost.mrtkclad": {
-      "version": "file:../../../Packages/com.localjoost.mrtkclad",
+      "version": "file:../../Packages/com.localjoost.mrtkclad",
       "depth": 0,
       "source": "local",
       "dependencies": {
@@ -17,7 +17,7 @@
       "dependencies": {}
     },
     "com.microsoft.mrtk.tts.windows": {
-      "version": "file:../../../Packages/MixedReality/com.microsoft.mrtk.tts.windows-1.0.4.tgz",
+      "version": "file:../../Packages/MixedReality/com.microsoft.mrtk.tts.windows-1.0.4.tgz",
       "depth": 0,
       "source": "local-tarball",
       "dependencies": {}
