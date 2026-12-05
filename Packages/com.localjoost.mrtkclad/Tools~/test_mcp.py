@@ -101,12 +101,12 @@ def smoke(live: bool) -> None:
 				checks=("The reply carries a valid PNG image", "The saved file is byte-identical to that image"))
 			screenshot = client.request("tools/call", {"name": client.tool("game_view"), "arguments": client.arguments("game_view", {
 				"source": "camera", "width": 960, "height": 540,
-				"save_path": "Library/MRTKCLAD/Results/mcp-lab.png", "include_inline_image": True})})
+				"save_path": "Library/MRTKCLAD/Results/mcp-capture.png", "include_inline_image": True})})
 			assert not screenshot.get("isError"), screenshot
 			images = [item["data"] for item in screenshot["content"] if item["type"] == "image"]
 			png = base64.b64decode(images[0] if images else Client.tool_value(screenshot)["base64"], validate=True)
 			assert png.startswith(b"\x89PNG\r\n\x1a\n") and len(png) > 2000
-			assert (RESULTS / "mcp-lab.png").read_bytes() == png
+			assert (RESULTS / "mcp-capture.png").read_bytes() == png
 			passed(f"Native MCP base64 PNG payload matches saved PNG ({len(png)} bytes)")
 			show("Far pinch: hand ray aims at the toggle, pinch selects, release clicks", ("ToggleButton",),
 				purpose="Clicks the toggle from a distance: the hand ray points at it and the fingers pinch, as on a HoloLens or Quest.")

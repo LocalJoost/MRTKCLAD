@@ -204,10 +204,10 @@ namespace LocalJoost.MRTKCLAD.Tests
                 }
                 File.WriteAllText(Path.Combine(directory, "notes.json"), "{}");
                 File.SetLastWriteTimeUtc(Path.Combine(directory, "notes.json"), DateTime.UtcNow.AddDays(-1));
-                File.WriteAllText(Path.Combine(directory, "mcp-lab.png"), "x");
+                File.WriteAllText(Path.Combine(directory, "mcp-capture.png"), "x");
 
                 Assert.That(CladReports.Prune(directory, 1), Is.EqualTo(6));
-                CollectionAssert.AreEquivalent(new[] { ids[2] + ".json", ids[2] + ".png", ids[2] + "-step-2.png", "notes.json", "mcp-lab.png" },
+                CollectionAssert.AreEquivalent(new[] { ids[2] + ".json", ids[2] + ".png", ids[2] + "-step-2.png", "notes.json", "mcp-capture.png" },
                     Directory.GetFiles(directory).Select(Path.GetFileName));
                 Assert.That(CladReports.Prune(Path.Combine(directory, "missing")), Is.Zero);
             }

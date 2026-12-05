@@ -3,7 +3,8 @@
 	python run_sequences.py "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/buttons.json"
 	python run_sequences.py --scene "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Scenes/InteractionDemos.unity" --stop <sequences...>
 
-Without --scene the Editor must already be in Play mode. A CLAD session is started whenever none is active (a failed sequence ends its
+Without --scene the Editor must already be in Play mode. With --scene, a Play session that is already running is reused as it is
+(a warning says so when it has a different scene open); stop Play mode first for a freshly loaded scene. A CLAD session is started whenever none is active (a failed sequence ends its
 session) and ended again afterwards. Exit code 0 means every sequence passed; reports are in Library/MRTKCLAD/Results.
 """
 from __future__ import annotations
@@ -39,13 +40,20 @@ def playing(unity: UnityCommands) -> bool:
 
 def enter_play(client: Client, unity: UnityCommands, scene: str) -> None:
 	state = unity.evaluate(
-		"if (UnityEditor.EditorApplication.isPlaying) return \"playing\"; "
 		"var active = UnityEngine.SceneManagement.SceneManager.GetActiveScene(); "
+		"if (UnityEditor.EditorApplication.isPlaying) return \"playing:\" + active.path; "
 		"if (active.isDirty) return \"dirty:\" + active.path; "
 		f"UnityEditor.SceneManagement.EditorSceneManager.OpenScene({json.dumps(scene)}); return \"opened\";")
 	if isinstance(state, str) and state.startswith("dirty:"):
 		raise SystemExit(f"The open scene {state[6:]} has unsaved changes; save or discard them first.")
-	if state != "playing":
+	if isinstance(state, str) and state.startswith("playing:"):
+		# A running Play session is reused as it is: the scene is not reopened, so it keeps whatever earlier runs changed.
+		if state[8:].replace("\\", "/").lower() != scene.replace("\\", "/").lower():
+			print(f"WARNING: already in Play mode with {state[8:] or 'an unsaved scene'}; --scene {scene} is ignored. "
+				"Stop Play mode first to run in that scene.", flush=True)
+		else:
+			print("Note: already in Play mode; reusing the running session instead of reloading the scene.", flush=True)
+	else:
 		client.call("editor_playmode_start")
 	deadline = time.monotonic() + 60
 	while not playing(unity):

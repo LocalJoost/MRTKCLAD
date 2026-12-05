@@ -83,7 +83,7 @@ namespace LocalJoost.MRTKCLAD.Tests
                 voice.gameObject.SetActive(true);
                 dwell = CreateDwell(source);
                 var gazeInteractors = UnityEngine.Object.FindObjectsByType<FuzzyGazeInteractor>(FindObjectsSortMode.None);
-                if (gazeInteractors.Length == 0) throw new InvalidOperationException("Lab has no FuzzyGazeInteractor.");
+                if (gazeInteractors.Length == 0) throw new InvalidOperationException("The test scene has no FuzzyGazeInteractor.");
                 foreach (var gaze in gazeInteractors)
                     if (gaze.GetComponent<InteractorDwellManager>() == null)
                         created.Add(gaze.gameObject.AddComponent<InteractorDwellManager>());
