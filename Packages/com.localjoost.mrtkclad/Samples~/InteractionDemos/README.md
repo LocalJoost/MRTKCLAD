@@ -9,7 +9,12 @@ Each panel shows its current state in amber (for example *Lamp is red*). The seq
 - MRTK3: `org.mixedrealitytoolkit.input`, `uxcore`, `uxcomponents` and `spatialmanipulation` (the same set MRTKCLAD needs, plus `uxcomponents` for the buttons and the hand menu).
 - TextMeshPro essentials (Unity asks to import them the first time you open the scene).
 
-The scene uses MRTK's `MRTK XR Rig` and `HandMenuBase` prefabs unchanged.
+The scene uses MRTK's `MRTK XR Rig` and `HandMenuBase` prefabs unchanged. There are two copies of it, because MRTK 4 gave the rig a new prefab:
+
+- `Scenes/InteractionDemos.unity` for MRTK 4.0.
+- `Scenes/InteractionDemos-MRTK3.unity` for MRTK 3.x.
+
+They are identical apart from the rig, and every sequence works in both. The wrong one for your MRTK version shows a missing rig prefab.
 
 ## The stations
 
@@ -37,7 +42,7 @@ Every step has a `description`, so reports and live test cards read as plain sen
 
 ## Running them
 
-Open `Scenes/InteractionDemos.unity` on its own (one XR rig at a time) and keep the Unity Editor running. Paths below assume Unity's default import location for this sample; adjust the version folder if yours differs.
+Open `Scenes/InteractionDemos.unity` (`Scenes/InteractionDemos-MRTK3.unity` on MRTK 3.x, also in the command below) on its own (one XR rig at a time) and keep the Unity Editor running. Paths below assume Unity's default import location for this sample; adjust the version folder if yours differs.
 
 From the project folder, with the package's Python client (embedded package path shown; for a Git or OpenUPM install use `Library\PackageCache\com.localjoost.mrtkclad@<hash>\Tools~`):
 

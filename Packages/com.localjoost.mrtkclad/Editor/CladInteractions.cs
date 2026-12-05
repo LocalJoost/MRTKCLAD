@@ -9,6 +9,7 @@ using MixedReality.Toolkit.UX;
 using MixedReality.Toolkit.UX.Experimental;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using HandshapeId = MixedReality.Toolkit.Input.HandshapeTypes.HandshapeId;
 
@@ -70,8 +71,7 @@ namespace LocalJoost.MRTKCLAD
 
         private static bool GrabSelected(StatefulInteractable target, CladHand hand)
         {
-            var side = hand == CladHand.Left ? InteractorHandedness.Left : InteractorHandedness.Right;
-            return target.interactorsSelecting.Any(interactor => interactor is IGrabInteractor && interactor.handedness == side);
+            return target.interactorsSelecting.Any(interactor => interactor is IGrabInteractor && CladCompat.IsHand(interactor, hand));
         }
 
         internal static IEnumerator Grab(CladStep step, Vector3? contact = null)
@@ -107,8 +107,7 @@ namespace LocalJoost.MRTKCLAD
             // Near interaction includes physics-backed target discovery, even in uncapped editor frames.
             yield return CladRunner.Seconds(Time.fixedDeltaTime);
             yield return CladRunner.Frames(step.SettleFrames);
-            if (target == null || !target.interactorsHovering.Any(interactor => interactor is IGrabInteractor &&
-                interactor.handedness == (step.Hand == CladHand.Left ? InteractorHandedness.Left : InteractorHandedness.Right)))
+            if (target == null || !target.interactorsHovering.Any(interactor => interactor is IGrabInteractor && CladCompat.IsHand(interactor, step.Hand)))
                 throw new InvalidOperationException("Grab target is not near-hovered by the requested hand. Supply a contact position on or within 4 cm of its collider: " + step.Target);
         }
 
@@ -315,7 +314,6 @@ namespace LocalJoost.MRTKCLAD
             if (scrollable == null || !scrollable.isActiveAndEnabled || rect == null || rect.content == null || rect.viewport == null)
                 throw new InvalidOperationException("Scroll requires an active MRTK Scrollable with a ScrollRect content and viewport: " + step.Target);
             var hand = CladSession.Hands[(int)step.Hand];
-            var side = step.Hand == CladHand.Left ? InteractorHandedness.Left : InteractorHandedness.Right;
             Vector2 desired = new Vector2(step.ScrollPosition.X, step.ScrollPosition.Y);
             Vector3 aimPoint = rect.viewport.TransformPoint(rect.viewport.rect.center);
             using (new EyeScope())
@@ -336,7 +334,7 @@ namespace LocalJoost.MRTKCLAD
                 yield return CladRunner.MoveHand(hand, origin, hand.Pose.rotation, HandshapeId.Pinch, step.Frames, 1);
                 IXRInteractor interactor;
                 double deadline = EditorApplication.timeSinceStartup + step.TimeoutSeconds;
-                while ((interactor = scrollable.ScrollingInteractor) == null || interactor.handedness != side)
+                while ((interactor = scrollable.ScrollingInteractor) == null || !CladCompat.IsHand(interactor, step.Hand))
                 {
                     if (EditorApplication.timeSinceStartup >= deadline || scrollable == null)
                         throw new InvalidOperationException("The far ray of the requested hand did not start scrolling. Check that the list is in view, unobstructed and accepts ray selection: " + step.Target);

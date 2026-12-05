@@ -93,6 +93,15 @@ namespace LocalJoost.MRTKCLAD
             try
             {
                 simulation = new MrtkSimulationAdapter();
+                // A TrackedPoseDriver decides once, on its first update, whether its pose is tracked. A rig that started without a
+                // head device (no InputSimulator in the scene) would ignore the simulated head for the rest of the Play session,
+                // so let it decide again now that the device exists.
+                foreach (var driver in camera.GetComponents<UnityEngine.InputSystem.XR.TrackedPoseDriver>())
+                    if (driver.enabled)
+                    {
+                        driver.enabled = false;
+                        driver.enabled = true;
+                    }
                 for (int i = 0; i < Hands.Length; i++)
                 {
                     Hands[i].Pose = new Pose(camera.transform.TransformPoint(new Vector3(i == 0 ? -0.15f : 0.15f, -0.1f, 0.5f)), Head.rotation);

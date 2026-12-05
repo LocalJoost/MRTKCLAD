@@ -17,9 +17,13 @@
   "includePlatforms": ["Editor"],
   "defineConstraints": ["MRTKCLAD_MRTK_INPUT", "MRTKCLAD_MRTK_UX", "MRTKCLAD_MRTK_SPATIAL"],
   "versionDefines": [
+    { "name": "org.mixedrealitytoolkit.input", "expression": "[3.3.0,3.999.999]", "define": "MRTKCLAD_MRTK_INPUT" },
     { "name": "org.mixedrealitytoolkit.input", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_INPUT" },
+    { "name": "org.mixedrealitytoolkit.uxcore", "expression": "[3.3.0,3.999.999]", "define": "MRTKCLAD_MRTK_UX" },
     { "name": "org.mixedrealitytoolkit.uxcore", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_UX" },
-    { "name": "org.mixedrealitytoolkit.spatialmanipulation", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_SPATIAL" }
+    { "name": "org.mixedrealitytoolkit.spatialmanipulation", "expression": "[3.4.0,3.999.999]", "define": "MRTKCLAD_MRTK_SPATIAL" },
+    { "name": "org.mixedrealitytoolkit.spatialmanipulation", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_SPATIAL" },
+    { "name": "com.unity.xr.interaction.toolkit", "expression": "3.0.0", "define": "MRTKCLAD_XRI3" }
   ],
   "autoReferenced": true
 }

@@ -8,6 +8,7 @@ using MixedReality.Toolkit.UX.Experimental;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using Slider = MixedReality.Toolkit.UX.Slider;
 

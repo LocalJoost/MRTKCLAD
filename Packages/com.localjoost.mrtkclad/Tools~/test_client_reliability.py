@@ -48,6 +48,19 @@ class ReliabilityTests(unittest.TestCase):
 			(project / "ProjectSettings" / "ProjectVersion.txt").write_text("m_EditorVersion: test", encoding="utf-8")
 			self.assertEqual(project_root(Path(package), project / "Assets"), project)
 
+	def test_named_project_wins_over_the_package_location(self) -> None:
+		output = RESULTS
+		output.mkdir(parents=True, exist_ok=True)
+		with tempfile.TemporaryDirectory(dir=output) as directory:
+			project = Path(directory) / "Other"
+			(project / "Assets").mkdir(parents=True)
+			(project / "ProjectSettings").mkdir()
+			(project / "ProjectSettings" / "ProjectVersion.txt").write_text("m_EditorVersion: test", encoding="utf-8")
+			# RESULTS lies inside the real project, so without the override that project would be found.
+			self.assertEqual(project_root(output, override=str(project)), project.resolve())
+			with self.assertRaisesRegex(RuntimeError, "MRTKCLAD_PROJECT"):
+				project_root(output, override=str(project / "Assets"))
+
 	@patch("mrtkclad_client.time.sleep")
 	@patch("mrtkclad_client.time.monotonic", side_effect=[0, 151])
 	def test_job_uses_server_deadline_beyond_150_seconds(self, clock: Mock, sleep: Mock) -> None:

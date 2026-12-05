@@ -25,6 +25,9 @@ namespace LocalJoost.MRTKCLAD
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Create the test scene in Edit Mode.");
             if (File.Exists(ScenePath)) throw new InvalidOperationException("CladTestScene already exists; open it instead. It will not be overwritten.");
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+                if (string.IsNullOrEmpty(SceneManager.GetSceneAt(i).path))
+                    throw new InvalidOperationException("Save the open untitled scene (or open a saved one) first: Unity cannot create the test scene next to a scene without a file.");
             var rigPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RigPath);
             var buttonPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ButtonPath);
             if (rigPrefab == null || buttonPrefab == null) throw new InvalidOperationException("The installed MRTK rig/button prefabs were not found.");

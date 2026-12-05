@@ -14,7 +14,8 @@ namespace LocalJoost.MRTKCLAD.Setup
         {
             if (SessionState.GetBool(Key, false)) return;
             SessionState.SetBool(Key, true);
-            Debug.LogWarning("MRTKCLAD is inactive: it needs MRTK3 org.mixedrealitytoolkit.input, .uxcore and .spatialmanipulation 4.0.0-pre.2 or later. " +
+            Debug.LogWarning("MRTKCLAD is inactive: it needs MRTK3 org.mixedrealitytoolkit.input and .uxcore 3.3.0 or later and " +
+                ".spatialmanipulation 3.4.0 or later, or their 4.0.0-pre.2 or later versions. " +
                 "Install them with the Mixed Reality Feature Tool; MRTKCLAD's commands appear after the next compile.");
         }
     }

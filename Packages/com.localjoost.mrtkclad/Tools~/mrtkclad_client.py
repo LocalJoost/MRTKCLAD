@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import queue
 import subprocess
 import threading
@@ -12,17 +13,27 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def project_root(start: Path, working: Path | None = None) -> Path:
+def is_project(folder: Path) -> bool:
+	return (folder / "Assets").is_dir() and (folder / "ProjectSettings" / "ProjectVersion.txt").is_file()
+
+
+def project_root(start: Path, working: Path | None = None, override: str | None = None) -> Path:
+	# MRTKCLAD_PROJECT names the project outright: needed when one package folder serves several projects.
+	if override:
+		project = Path(override).resolve()
+		if not is_project(project):
+			raise RuntimeError(f"MRTKCLAD_PROJECT is not a Unity project folder: {project}")
+		return project
 	# Embedded and Git (Library/PackageCache) installs sit inside the project; a file: package elsewhere is
 	# run from the project folder instead.
 	for origin in (start, working or Path.cwd()):
 		for candidate in (origin, *origin.parents):
-			if (candidate / "Assets").is_dir() and (candidate / "ProjectSettings" / "ProjectVersion.txt").is_file():
+			if is_project(candidate):
 				return candidate
 	raise RuntimeError(f"No Unity project found above {start} or the working directory")
 
 
-PROJECT = project_root(ROOT)
+PROJECT = project_root(ROOT, override=os.environ.get("MRTKCLAD_PROJECT"))
 # Reports go where MRTKCLAD's own job reports go; the package folder is read-only when installed from Git or a registry.
 RESULTS = PROJECT / "Library" / "MRTKCLAD" / "Results"
 # Unity CLI 1.0 names MCP tools <group>_<command> (capture_game_view, clad_clad_status); older CLIs used the bare command name.

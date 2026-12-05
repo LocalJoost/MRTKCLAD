@@ -10,6 +10,7 @@
   ],
   "defineConstraints": ["MRTKCLAD_MRTK_UX"],
   "versionDefines": [
+	{ "name": "org.mixedrealitytoolkit.uxcore", "expression": "[3.3.0,3.999.999]", "define": "MRTKCLAD_MRTK_UX" },
 	{ "name": "org.mixedrealitytoolkit.uxcore", "expression": "4.0.0-pre.2", "define": "MRTKCLAD_MRTK_UX" }
   ],
   "autoReferenced": false

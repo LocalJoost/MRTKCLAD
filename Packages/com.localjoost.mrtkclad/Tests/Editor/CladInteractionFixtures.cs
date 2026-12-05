@@ -9,6 +9,7 @@ using MixedReality.Toolkit.UX;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace LocalJoost.MRTKCLAD.Tests

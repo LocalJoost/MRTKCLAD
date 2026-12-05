@@ -17,13 +17,16 @@ namespace LocalJoost.MRTKCLAD.Dev
     /// Development-only builder for the Interaction Demos sample scene (not shipped). Rebuilds the scene from MRTK's own rig and UX prefabs,
     /// so the layout stays reproducible: four stations one metre apart, each with an information panel and the objects under test placed
     /// so that no text ever covers what a sequence pokes, grabs or looks at. The far-ray demos use the Buttons and Hands stations from further back.
+    /// Run it in this project (MRTK 4): it also writes the scene for MRTK 3.x, which differs only in the rig prefab it refers to.
     /// </summary>
     public static class SampleSceneBuilder
     {
         public const string SampleRoot = "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos";
         public const string ScenePath = SampleRoot + "/Scenes/InteractionDemos.unity";
+        public const string Mrtk3ScenePath = SampleRoot + "/Scenes/InteractionDemos-MRTK3.unity";
         private const string MaterialRoot = SampleRoot + "/Materials";
         private const string RigPath = "Packages/org.mixedrealitytoolkit.input/Assets/Prefabs/MRTK XR Rig.prefab";
+        private const string Mrtk3RigPath = "Packages/org.mixedrealitytoolkit.input/Assets/Prefabs/Obsolete MRTK XR Rig.prefab";
         private const string ButtonPath = "Packages/org.mixedrealitytoolkit.uxcomponents/Button/Prefabs/Action Button.prefab";
         private const string BackplatePath = "Packages/org.mixedrealitytoolkit.uxcomponents/Button/Prefabs/UIPanelBackplate_R16.prefab";
         private const string HandMenuPath = "Packages/org.mixedrealitytoolkit.uxcomponents/HandMenu/HandMenuBase.prefab";
@@ -79,7 +82,28 @@ namespace LocalJoost.MRTKCLAD.Dev
                 }
             }
             if (reopen) EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            WriteMrtk3Scene();
             return ScenePath;
+        }
+
+        /// <summary>
+        /// MRTK 4 gave "MRTK XR Rig" a new prefab. The MRTK 3.x rig lives on in MRTK 4 as "Obsolete MRTK XR Rig": same prefab id as in
+        /// 3.x and the same object ids inside. So the scene for MRTK 3.x is this scene with the rig's prefab id swapped.
+        /// </summary>
+        private static void WriteMrtk3Scene()
+        {
+            string rig = AssetDatabase.AssetPathToGUID(RigPath), mrtk3Rig = AssetDatabase.AssetPathToGUID(Mrtk3RigPath);
+            if (string.IsNullOrEmpty(rig) || string.IsNullOrEmpty(mrtk3Rig))
+                throw new InvalidOperationException("Build the sample scene in the MRTK 4 project: it needs both " + RigPath + " and " + Mrtk3RigPath + ".");
+            string scene = File.ReadAllText(ScenePath);
+            string mrtk3Prefab = File.ReadAllText(Path.GetFullPath(Mrtk3RigPath));
+            // Every rig object the scene overrides must exist in the MRTK 3.x rig under the same id.
+            foreach (System.Text.RegularExpressions.Match target in
+                System.Text.RegularExpressions.Regex.Matches(scene, @"\{fileID: (\d+), guid: " + rig + @", type: 3\}"))
+                if (target.Groups[1].Value != "100100000" && !mrtk3Prefab.Contains("&" + target.Groups[1].Value + "\n"))
+                    throw new InvalidOperationException("The MRTK 3.x rig has no object " + target.Groups[1].Value + "; the scenes can no longer share one layout.");
+            File.WriteAllText(Mrtk3ScenePath, scene.Replace(rig, mrtk3Rig));
+            AssetDatabase.ImportAsset(Mrtk3ScenePath);
         }
 
         private static void BuildButtons(Transform station)

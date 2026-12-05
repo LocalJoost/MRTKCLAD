@@ -8,9 +8,9 @@
 *.meta text eol=lf
 *.prefab text eol=lf
 *.shadergraph text eol=lf
-Packages/manifest.json text eol=lf
-Packages/packages-lock.json text eol=lf
-ProjectSettings/*.json text eol=lf
+**/Packages/manifest.json text eol=lf
+**/Packages/packages-lock.json text eol=lf
+**/ProjectSettings/*.json text eol=lf
 
 *.tgz binary
 *.png binary

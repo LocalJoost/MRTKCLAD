@@ -6,8 +6,9 @@ function Find-UnityProject($directory) {
     }
     $directory
 }
-# Embedded and Git installs sit inside the project; a file: package elsewhere is started from the project folder.
-$directory = Find-UnityProject (Get-Item $PSScriptRoot)
+# MRTKCLAD_PROJECT names the project outright. Otherwise: embedded and Git installs sit inside the project; a file: package
+# elsewhere is started from the project folder.
+$directory = if ($env:MRTKCLAD_PROJECT) { Find-UnityProject (Get-Item -LiteralPath $env:MRTKCLAD_PROJECT) } else { Find-UnityProject (Get-Item $PSScriptRoot) }
 if (-not $directory) { $directory = Find-UnityProject (Get-Item -LiteralPath (Get-Location).Path) }
 if (-not $directory) { throw 'No Unity project found above this CLAD installation or the current folder.' }
 # Lists the tool names of older Unity CLIs (game_view, start) and of CLI 1.0+ (capture_game_view, editor_playmode_start).

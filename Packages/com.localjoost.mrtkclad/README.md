@@ -9,7 +9,14 @@ It is made for MRTK3 projects; it is not a general Unity UI or XR driver. Unity'
 ### Requirements
 
 - **Unity 6000.0** or later. Developed on 6000.0.49f1; verified with URP (this repository) and the built-in render pipeline.
-- **MRTK3** `org.mixedrealitytoolkit.input`, `.uxcore` and `.spatialmanipulation` **4.0.0-pre.2 or later** (with their dependencies: core, uxcomponents, standardassets, graphicstools), installed with the [Mixed Reality Feature Tool](https://learn.microsoft.com/windows/mixed-reality/develop/unity/welcome-to-mr-feature-tool) or as Git/tarball packages. Verified with input/spatialmanipulation 4.0.0-pre.2 and core/uxcore/uxcomponents 4.0.0-pre.3. **The 3.x versions of these MRTK3 packages are not supported:** with them MRTKCLAD stays inactive, and the only sign is one warning in the Console.
+- **MRTK3**, the stable 3.x line or the 4.0 pre-releases, with `org.mixedrealitytoolkit.input`, `.uxcore` and `.spatialmanipulation` (and their dependencies: core, uxcomponents, standardassets, graphicstools), installed with the [Mixed Reality Feature Tool](https://learn.microsoft.com/windows/mixed-reality/develop/unity/welcome-to-mr-feature-tool) or as Git/tarball packages:
+
+  | MRTK3 line | Minimum versions | Verified with | XR Interaction Toolkit |
+  | --- | --- | --- | --- |
+  | 3.x (stable) | input 3.3.0, uxcore 3.3.0, spatialmanipulation 3.4.0 | core/input/uxcore 3.3.0, spatialmanipulation/uxcomponents 3.4.0 | 2.x (verified with 2.6.5) |
+  | 4.0 (pre-release) | input, uxcore and spatialmanipulation 4.0.0-pre.2 | input/spatialmanipulation 4.0.0-pre.2, core/uxcore/uxcomponents 4.0.0-pre.3 | 3.x (verified with 3.0.8) |
+
+  Both lines are verified on Unity 6000.0.49f1 with the same tests and demos. With older versions MRTKCLAD stays inactive, and the only sign is one warning in the Console. See [MRTK 3.x and MRTK 4](#mrtk-3x-and-mrtk-4) for the two things that differ.
 - **TextMeshPro Essential Resources** (Unity offers to import them the first time MRTK's UI needs them, or use **Window > TextMeshPro > Import TMP Essential Resources**).
 - An **MRTK profile** with the **Synthetic Hands** and **Hands Aggregator** subsystems, and the Windows keyword recognition subsystem for voice steps. MRTK's default profile has all of them: **Project Settings > MRTK3**, assign the default profile for Standalone (MRTK's project validation offers the same fix).
 - The **Unity CLI** (`unity`, 1.0.0 or later) on PATH. `com.unity.pipeline` 1.0.1 or later is installed automatically as a dependency of this package.
@@ -33,6 +40,13 @@ Append `#v1.0.0` (a tag) to pin a version. Or add it to `Packages/manifest.json`
 
 For local development use `"file:<path to>/com.localjoost.mrtkclad"`. To run the package's own tests and the live test suites (their fixtures live in the test assembly), also add `"testables": ["com.localjoost.mrtkclad"]` to the manifest.
 
+### MRTK 3.x and MRTK 4
+
+The same package, commands and sequence files work on both lines. Two things differ:
+
+- **The rig.** MRTK 4 gave `MRTK XR Rig` a new prefab, so a scene saved with one line's rig shows a missing prefab on the other. The package's `Tests/Scenes/CladTestScene.unity` and the sample's `InteractionDemos.unity` hold the MRTK 4 rig. On MRTK 3.x, create the test scene with `clad_create_test_scene` (it uses the rig that is installed) and open the sample's `InteractionDemos-MRTK3.unity`.
+- **XR Interaction Toolkit.** MRTK 3.x builds on XRI 2 and MRTK 4 on XRI 3. MRTKCLAD picks the matching code at compile time (`CladCompat.cs`); there is nothing to configure.
+
 ### Where things live
 
 - **Read-only, in the package:** the C# (`LocalJoost.MRTKCLAD.Editor`, menu **LocalJoost > MRTKCLAD**), the test assets in `Tests` (`Tests/Scenes/CladTestScene.unity`, a toggle and a rotated button on MRTK's standard `MRTK XR Rig`, and `Tests/Sequences/button-regression.json`), the **Interaction Demos** sample in `Samples~` and the clients in `Tools~` (both hidden from Unity's asset database until imported). For Git and OpenUPM installs the package is in `Library/PackageCache/com.localjoost.mrtkclad@<hash>`; Package Manager's **Show in Explorer** opens it.
@@ -41,7 +55,7 @@ For local development use `"file:<path to>/com.localjoost.mrtkclad"`. To run the
 
 ### Connect an agent
 
-Configure your MCP client with `Tools~/mcp.example.json`. For project-local clients, set the working directory to the Unity project. For clients without a project working directory, add `--project-path` and the project's absolute path to `args`. Alternatively launch `Tools~/Start-Mcp.ps1`, which finds the project by walking up from its own location (embedded and Git installs), or else from the current folder (a `file:` package outside the project: start it from the project folder). The client must launch the process with stdio connected, not as a detached server.
+Configure your MCP client with `Tools~/mcp.example.json`. For project-local clients, set the working directory to the Unity project. For clients without a project working directory, add `--project-path` and the project's absolute path to `args`. Alternatively launch `Tools~/Start-Mcp.ps1`, which finds the project by walking up from its own location (embedded and Git installs), or else from the current folder (a `file:` package outside the project: start it from the project folder). When one package folder serves several projects, set the environment variable `MRTKCLAD_PROJECT` to the project folder; it takes precedence, also for the Python clients. The client must launch the process with stdio connected, not as a detached server.
 
 The connection is **agent -> Unity's native MCP server (`unity mcp`) -> Pipeline -> MRTKCLAD C#**. MRTKCLAD registers unique `clad_*` command names so they don't collide with Unity's `run`, `status` or `cancel` tools; the example MCP server id is `mrtkclad`.
 
@@ -210,11 +224,13 @@ $sample = "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos"
 python Packages\com.localjoost.mrtkclad\Tools~\run_sequences.py --scene "$sample/Scenes/InteractionDemos.unity" --stop "$sample/Sequences/buttons.json" "$sample/Sequences/hands.json"
 ```
 
+On MRTK 3.x use `Scenes/InteractionDemos-MRTK3.unity`: the same scene with the MRTK 3.x rig. The sequences are the same.
+
 Or ask an agent to call `clad_run_file` with the same paths. The sample's own README describes each station and sequence.
 
 ### Replay a regression
 
-`Packages/com.localjoost.mrtkclad/Tests/Scenes/CladTestScene.unity` is the scene the package's own tests use: a toggle button and a rotated button on MRTK's standard `MRTK XR Rig` and button prefabs. It is not added to build settings. Open it separately from application scenes so there is only one XR rig. For an editable copy use **LocalJoost > MRTKCLAD > Create Test Scene** (or `clad_create_test_scene` in Edit Mode); it never overwrites an existing copy or replaces the currently open scenes.
+`Packages/com.localjoost.mrtkclad/Tests/Scenes/CladTestScene.unity` is the scene the package's own tests use: a toggle button and a rotated button on MRTK's standard `MRTK XR Rig` and button prefabs. It is not added to build settings. Open it separately from application scenes so there is only one XR rig. For an editable copy use **LocalJoost > MRTKCLAD > Create Test Scene** (or `clad_create_test_scene` in Edit Mode); it never overwrites an existing copy or replaces the currently open scenes. On MRTK 3.x always use that copy (`Assets/MRTKCLAD/Scenes/CladTestScene.unity`): the scene in the package holds the MRTK 4 rig.
 
 From the project folder, with the test scene in Play Mode:
 
@@ -238,7 +254,7 @@ Keep the editor unpaused and do not supply competing manual input during a run. 
 
 ## Verification
 
-Requires `"testables": ["com.localjoost.mrtkclad"]` in the project manifest. Before each live suite, open `Packages/com.localjoost.mrtkclad/Tests/Scenes/CladTestScene.unity` and enter Play Mode afresh, without a CLAD session: the suites create their fixtures once per Play session. Run the commands from the project folder; the paths below are for a package embedded in `Packages`, for a Git install use `Library\PackageCache\com.localjoost.mrtkclad@<hash>\Tools~`. The Python clients find the project the same way as `Start-Mcp.ps1`.
+Requires `"testables": ["com.localjoost.mrtkclad"]` in the project manifest. Before each live suite, open `Packages/com.localjoost.mrtkclad/Tests/Scenes/CladTestScene.unity` (on MRTK 3.x the copy made by `clad_create_test_scene`) and enter Play Mode afresh, without a CLAD session: the suites create their fixtures once per Play session. Run the commands from the project folder; the paths below are for a package embedded in `Packages`, for a Git install use `Library\PackageCache\com.localjoost.mrtkclad@<hash>\Tools~`. The Python clients find the project the same way as `Start-Mcp.ps1`, including `MRTKCLAD_PROJECT`.
 
 ```powershell
 # Optional native-client unit tests (no running Unity required)
@@ -307,4 +323,5 @@ Everything the stage changes (renderers, canvas groups, panel, camera viewport, 
 - This is editor simulation, not headset hardware validation. CLAD is Editor-only; the scene's normal MRTK interaction rules remain in control.
 - Transport, authentication and screenshot image responses are handled by Unity's native MCP server. There is no custom Python HTTP/MCP server or capture-path restriction layer. The example tool filter limits capabilities; Unity's own rules govern file access. Do not copy Pipeline descriptors or tokens into client configuration or source control. No global client configuration is modified automatically.
 - `MrtkSimulationAdapter` checks exact signatures of MRTK's internal controller/HMD/eye simulation classes. This avoids copying MRTK source or loading all upstream test assemblies through `testables`. A future MRTK release that changes those internals must update this adapter and rerun the tests. Incompatible signatures are errors, never a fallback to fake button events.
+- MRTK 3.x (XR Interaction Toolkit 2) and MRTK 4 (XR Interaction Toolkit 3) are served by the same code. The assembly definitions set `MRTKCLAD_XRI3` when XRI 3 is installed, and `CladCompat.cs` holds the few lines that differ: namespaces, and how an interactor reports which hand it belongs to.
 - The approach follows the [MRTK3 UI interaction testing article](https://localjoost.github.io/Unit-testing-UI-interaction-with-MRTK3/), especially articulated input and update timing. Command transport and screenshots reuse [Unity Pipeline](https://docs.unity3d.com/Packages/com.unity.pipeline@1.0/manual/index.html).
