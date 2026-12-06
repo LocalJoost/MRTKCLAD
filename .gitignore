@@ -16,6 +16,15 @@
 /MRTKCLAD-MRTK3/[Uu]ser[Ss]ettings/
 /MRTKCLAD-MRTK3/Assets/Samples/
 /MRTKCLAD-MRTK3/Assets/Samples.meta
+# The test scene copy made by clad_create_test_scene; scripts/test_all.py recreates it.
+/MRTKCLAD-MRTK3/Assets/MRTKCLAD/
+/MRTKCLAD-MRTK3/Assets/MRTKCLAD.meta
+
+# Created by MRTK Graphics Tools' Measure tool whenever the Editor loads; in the MRTK 3.x project the folder holds nothing else.
+Assets/Editor/MeasureToolSettings.asset
+Assets/Editor/MeasureToolSettings.asset.meta
+/MRTKCLAD-MRTK3/Assets/Editor/
+/MRTKCLAD-MRTK3/Assets/Editor.meta
 
 *.csproj
 *.sln
