@@ -55,7 +55,7 @@ The same package, commands and sequence files work on both lines. Two things dif
 
 ### Connect an agent
 
-Configure your MCP client with `Tools~/mcp.example.json`. For project-local clients, set the working directory to the Unity project. For clients without a project working directory, add `--project-path` and the project's absolute path to `args`. Alternatively launch `Tools~/Start-Mcp.ps1`, which finds the project by walking up from its own location (embedded and Git installs), or else from the current folder (a `file:` package outside the project: start it from the project folder). When one package folder serves several projects, set the environment variable `MRTKCLAD_PROJECT` to the project folder; it takes precedence, also for the Python clients. The client must launch the process with stdio connected, not as a detached server.
+Configure your MCP client with `Tools~/mcp.example.json`. For project-local clients, set the working directory to the Unity project. For clients without a project working directory, add `--project-path` and the project's absolute path to `args`. The Python clients in `Tools~` find the project by walking up from their own location (embedded, Git, OpenUPM and tarball installs), or else from the current folder (a `file:` package outside the project: start them from the project folder). When one package folder serves several projects, set the environment variable `MRTKCLAD_PROJECT` to the project folder; it takes precedence. The client must launch the process with stdio connected, not as a detached server.
 
 The connection is **agent -> Unity's native MCP server (`unity mcp`) -> Pipeline -> MRTKCLAD C#**. MRTKCLAD registers unique `clad_*` command names so they don't collide with Unity's `run`, `status` or `cancel` tools; the example MCP server id is `mrtkclad`.
 
@@ -83,7 +83,7 @@ The optional client accepts native lifecycle plain-text replies and structured M
 6. **Unless the returned job is already terminal, poll `clad_job` using the returned `Id`. Only `State: "succeeded"` means the interaction passed.** Submission success does not mean the job passed. `failed` and `cancelled` carry an explicit `Error`; failed jobs also retain exception details. The latest job is held in memory; completed/cancelled/failed reports remain queryable by id after later jobs and assembly reloads. Running jobs are cancelled on reload, never resumed.
 7. Use `game_view` (or a `Screenshot` step) to see the result. Call `clad_end_session` when finished. `clad_cancel` stops the current job and opens and hides both hands so nothing stays grabbed, but keeps the session, camera and gaze. By default a failed job ends the session; a sequence with `onFailure: "Release"` (or `clad_perform` with `onFailure: "Release"`) only releases the hands, so an agent can inspect and continue. Stopping Play Mode, assembly reload and editor shutdown release CLAD's devices. Manual simulator enabled state, camera pose, hand-shape configuration and background execution are restored. An input/device failure is also logged to Unity's console.
 
-One job executes at a time. Every terminal job writes replayable input, timing, completed steps and the current step/repetition index to `Library\MRTKCLAD\Results\<id>.json`; the newest 200 jobs are kept and older reports and screenshots are pruned. Enum values (actions, hands, shapes, anchors, states) are written as names. Failed jobs also capture expected/actual mismatches, bounded job-time logs, target state and requested/observed input **before cleanup**, plus a camera PNG. Capture/report errors are explicit in Evidence/ReportError and Unity's console; they never replace the original failure. Camera captures exclude Screen Space - Overlay UI; request native `game_view` screen captures separately when needed. These generated artifacts stay outside Assets and source control. Reports may contain application logs/state; review before sharing, and remove old specific job artifacts when no longer needed.
+One job executes at a time. Every terminal job writes replayable input, timing, completed steps and the current step/repetition index to `Library/MRTKCLAD/Results/<id>.json`; the newest 200 jobs are kept and older reports and screenshots are pruned. Enum values (actions, hands, shapes, anchors, states) are written as names. Failed jobs also capture expected/actual mismatches, bounded job-time logs, target state and requested/observed input **before cleanup**, plus a camera PNG. Capture/report errors are explicit in Evidence/ReportError and Unity's console; they never replace the original failure. Camera captures exclude Screen Space - Overlay UI; request native `game_view` screen captures separately when needed. These generated artifacts stay outside Assets and source control. Reports may contain application logs/state; review before sharing, and remove old specific job artifacts when no longer needed.
 
 `clad_status` distinguishes requested poses (`camera`, `hands[].position`) from actual state (`observedCamera`, `hands[].observedIndexTip`, `hands[].observedPalm`, and `gaze`). Joint and eye measurements are sampled during Dynamic input updates, not from Unity's separate Editor input buffers; `observedFrame` identifies that sample. Missing joint tracking is reported as null, not as a fabricated pose. `eyes` reports whether the eye device follows the head (`followHead`) or holds an explicit direction (`fixed`), and whether it is tracked.
 
@@ -117,7 +117,7 @@ Every action also accepts `description`: a plain-language note on what the step 
 | `MoveCamera` | Translate the simulated HMD relative to its starting orientation. |
 | `LookAt` | Turn the HMD toward `target`. |
 | `Gaze` | Aim the eye device at `target` or a world point in `position`; `tracked:false` disables eye tracking; `followHead:true` returns the eyes to following the head. After explicit gaze, its world direction is held until the next gaze action; its origin continues to follow the head. |
-| `Screenshot` | Save a Pipeline camera capture to `Library\MRTKCLAD\Results` and add its path as `screenshot` to this step's result entry. Takes no other fields. |
+| `Screenshot` | Save a Pipeline camera capture to `Library/MRTKCLAD/Results` and add its path as `screenshot` to this step's result entry. Takes no other fields. |
 | `Wait` | Wait for `frames` player frames, or explicit `seconds` of player time (0.01-60). Time-based waits honor Time.timeScale and remain subject to the job wall-clock timeout. |
 | `WaitUntil` | Poll the same expectations as Assert until all hold, with a wall-clock timeoutSeconds (default 10, range 0.01-300). Optional stableSeconds (0-10, no longer than timeout) requires continuous stability. Missing targets are a condition mismatch; ambiguity/unsupported components fail immediately. |
 | `Assert` | Immediately check exists, active, toggled, selected, hovered, gazeHovered, clicks, selectionCount, selectionProgress, sliderValue, scrollPosition (ScrollRect normalized x/y, z=0), world position/rotation and local scale. Position/scale/progress/control values use tolerance (default 0.005); rotation uses angleTolerance in degrees (default 1). |
@@ -219,10 +219,11 @@ Import it from **Package Manager > MRTKCLAD > Samples > Interaction Demos**. It 
 
 Every step has a plain-language `description`. Run them with `Tools~/run_sequences.py`, which enters Play Mode, starts a session, prints each step as it passes and points at the evidence screenshot on failure:
 
-```powershell
-$sample = "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos"
-python Packages\com.localjoost.mrtkclad\Tools~\run_sequences.py --scene "$sample/Scenes/InteractionDemos.unity" --stop "$sample/Sequences/buttons.json" "$sample/Sequences/hands.json"
+```shell
+python Packages/com.localjoost.mrtkclad/Tools~/run_sequences.py --scene "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Scenes/InteractionDemos.unity" --stop "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/buttons.json" "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/hands.json"
 ```
+
+The commands in this README work on Windows, macOS and Linux; where `python` is not on the path (macOS), use `python3`.
 
 On MRTK 3.x use `Scenes/InteractionDemos-MRTK3.unity`: the same scene with the MRTK 3.x rig. The sequences are the same.
 
@@ -230,11 +231,11 @@ Or ask an agent to call `clad_run_file` with the same paths. The sample's own RE
 
 ### Replay a regression
 
-`Packages/com.localjoost.mrtkclad/Tests/Scenes/CladTestScene.unity` is the scene the package's own tests use: a toggle button and a rotated button on MRTK's standard `MRTK XR Rig` and button prefabs. It is not added to build settings. Open it separately from application scenes so there is only one XR rig. For an editable copy use **LocalJoost > MRTKCLAD > Create Test Scene** (or `clad_create_test_scene` in Edit Mode); it never overwrites an existing copy or replaces the currently open scenes. On MRTK 3.x always use that copy (`Assets/MRTKCLAD/Scenes/CladTestScene.unity`): the scene in the package holds the MRTK 4 rig.
+`Packages/com.localjoost.mrtkclad/Tests/Scenes/CladTestScene.unity` is the scene the package's own tests use: a toggle button and a rotated button on MRTK's standard `MRTK XR Rig` and button prefabs. It is not added to build settings. Open it separately from application scenes so there is only one XR rig. For an editable copy use **LocalJoost > MRTKCLAD > Create Test Scene** (or `clad_create_test_scene` in Edit Mode); it never overwrites an existing copy or replaces the currently open scenes. Use that copy (`Assets/MRTKCLAD/Scenes/CladTestScene.unity`) on MRTK 3.x, where the scene in the package holds the MRTK 4 rig, and for every Git, OpenUPM or tarball install: Unity does not open scenes from a read-only package. Only a package embedded in `Packages` can open its own scene.
 
 From the project folder, with the test scene in Play Mode:
 
-```powershell
+```shell
 unity command clad clad_start_session
 unity command clad clad_run_file --path Packages/com.localjoost.mrtkclad/Tests/Sequences/button-regression.json
 # Poll using the returned job Id:
@@ -254,34 +255,34 @@ Keep the editor unpaused and do not supply competing manual input during a run. 
 
 ## Verification
 
-Requires `"testables": ["com.localjoost.mrtkclad"]` in the project manifest. Before each live suite, open `Packages/com.localjoost.mrtkclad/Tests/Scenes/CladTestScene.unity` (on MRTK 3.x the copy made by `clad_create_test_scene`) and enter Play Mode afresh, without a CLAD session: the suites create their fixtures once per Play session. Run the commands from the project folder; the paths below are for a package embedded in `Packages`, for a Git install use `Library\PackageCache\com.localjoost.mrtkclad@<hash>\Tools~`. The Python clients find the project the same way as `Start-Mcp.ps1`, including `MRTKCLAD_PROJECT`.
+Requires `"testables": ["com.localjoost.mrtkclad"]` in the project manifest. Before each live suite, open the test scene (the copy made by `clad_create_test_scene`; only an embedded package can use `Packages/com.localjoost.mrtkclad/Tests/Scenes/CladTestScene.unity` directly) and enter Play Mode afresh, without a CLAD session: the suites create their fixtures once per Play session. Run the commands from the project folder; the paths below are for a package embedded in `Packages`, for a Git, OpenUPM or tarball install use `Library/PackageCache/com.localjoost.mrtkclad@<hash>/Tools~`. The Python clients find the project as described under the MCP setup, including `MRTKCLAD_PROJECT`.
 
-```powershell
+```shell
 # Optional native-client unit tests (no running Unity required)
-python -B Packages\com.localjoost.mrtkclad\Tools~\test_mcp.py
+python -B Packages/com.localjoost.mrtkclad/Tools~/test_mcp.py
 
 # MCP initialization, discovery, schema and read-only call against this project
-python -B Packages\com.localjoost.mrtkclad\Tools~\test_mcp.py --smoke
+python -B Packages/com.localjoost.mrtkclad/Tools~/test_mcp.py --smoke
 
 # Fresh CladTestScene Play session, no active CLAD session
-python -B Packages\com.localjoost.mrtkclad\Tools~\test_mcp.py --live
+python -B Packages/com.localjoost.mrtkclad/Tools~/test_mcp.py --live
 
 # Separate fresh CladTestScene Play session: 8 scenarios (hand ray, voice, dwell, one/two-hand manipulation, tools, errors)
-python -B Packages\com.localjoost.mrtkclad\Tools~\test_interactions.py
+python -B Packages/com.localjoost.mrtkclad/Tools~/test_interactions.py
 
 # Separate fresh CladTestScene Play session: labels, waits, slider, scrolling, smoothing, constraints, lifecycle/evidence
-python -B Packages\com.localjoost.mrtkclad\Tools~\test_reliability.py
+python -B Packages/com.localjoost.mrtkclad/Tools~/test_reliability.py
 
 # Optional client protocol, project-relocation and long-job deadline tests
-python -B Packages\com.localjoost.mrtkclad\Tools~\test_client_reliability.py
+python -B Packages/com.localjoost.mrtkclad/Tools~/test_client_reliability.py
 
 # Unity EditMode validation and installed API compatibility tests
 unity command test run --mode editor --filter LocalJoost.MRTKCLAD.Editor.Tests --filter-type assembly
 ```
 
-Live verification writes `Library\MRTKCLAD\Results\mcp-smoke.json` and `mcp-capture.png`. It checks both hands, rotated pokes, far pinch selection/release, repeated toggle cycles, all supported hand shapes, measured camera/gaze movement, screenshots, camera restoration and cleanup. A temporary close-button fixture destroys itself through its real click listener; the test creates it through the native Unity CLI script command, which is not exposed by the example native MCP filter. Live tests intentionally exercise failed assertions, timeouts and concurrent submission rejection; those failures appear in Unity's console and are expected when the overall test succeeds.
+Live verification writes `Library/MRTKCLAD/Results/mcp-smoke.json` and `mcp-capture.png`. It checks both hands, rotated pokes, far pinch selection/release, repeated toggle cycles, all supported hand shapes, measured camera/gaze movement, screenshots, camera restoration and cleanup. A temporary close-button fixture destroys itself through its real click listener; the test creates it through the native Unity CLI script command, which is not exposed by the example native MCP filter. Live tests intentionally exercise failed assertions, timeouts and concurrent submission rejection; those failures appear in Unity's console and are expected when the overall test succeeds.
 
-The additional MR regression writes `Library\MRTKCLAD\Results\mr-interactions.json`. It creates temporary voice/dwell buttons and an ObjectManipulator cube and runs 8 scenarios. Every scenario starts from the same clean state: the CLAD session is restarted (click counters at 0, hands untracked, eyes following the head), `CladInteractionFixtures.Reset()` puts the cube back at its start pose and size and recreates the dwell button if needed, and the camera returns to the origin. So a scenario never depends on what an earlier one left behind.
+The additional MR regression writes `Library/MRTKCLAD/Results/mr-interactions.json`. It creates temporary voice/dwell buttons and an ObjectManipulator cube and runs 8 scenarios. Every scenario starts from the same clean state: the CLAD session is restarted (click counters at 0, hands untracked, eyes following the head), `CladInteractionFixtures.Reset()` puts the cube back at its start pose and size and recreates the dwell button if needed, and the camera returns to the origin. So a scenario never depends on what an earlier one left behind.
 
 | # | Scenario | What it proves |
 | --- | --- | --- |
@@ -296,11 +297,11 @@ The additional MR regression writes `Library\MRTKCLAD\Results\mr-interactions.js
 
 If no speech provider is running, its Editor-test-only recognition-result provider supplies the subsystem boundary without using a microphone or editing the profile. Fixtures and their provider are cleaned up; no scene assets are rewritten.
 
-The reliability regression writes `Library\MRTKCLAD\Results\reliability.json`. It measures labelled pokes, delayed activation/stability, real gaze occlusion, separate-host/off-centre smoothed drags, omitted-rotation preservation, near-hand slider value 0.8, normalized scrolling movement, tracking-loss release and moving-target dwell. It intentionally fails constrained movement and condition deadlines to validate pre-cleanup state, mismatch details, logs, native PNGs and persistent job reports. Its final stage unloads the scene containing the runtime rig; stop/restart Play Mode before another test. Test fixtures never rewrite scene assets.
+The reliability regression writes `Library/MRTKCLAD/Results/reliability.json`. It measures labelled pokes, delayed activation/stability, real gaze occlusion, separate-host/off-centre smoothed drags, omitted-rotation preservation, near-hand slider value 0.8, normalized scrolling movement, tracking-loss release and moving-target dwell. It intentionally fails constrained movement and condition deadlines to validate pre-cleanup state, mismatch details, logs, native PNGs and persistent job reports. Its final stage unloads the scene containing the runtime rig; stop/restart Play Mode before another test. Test fixtures never rewrite scene assets.
 
 ### Watching the live tests
 
-The three live suites (`test_mcp.py --live`, `test_interactions.py`, `test_reliability.py`) stage every test through the test-only `CladTestStage` (`Tests\Editor`), driven from `Tools~/clad_stage.py`:
+The three live suites (`test_mcp.py --live`, `test_interactions.py`, `test_reliability.py`) stage every test through the test-only `CladTestStage` (`Tests/Editor`), driven from `Tools~/clad_stage.py`:
 
 - **Test panel:** a panel on the left 30% of the Game view holds the test card; the camera renders the scene in the area right of it (`Camera.rect`), so the card never covers what is being tested. The card shows the suite and position ("MR INTERACTIONS - SCENARIO 3 OF 8"), the test's title and one sentence on what it proves.
 - **Timeline:** below that, every step of the CLAD jobs the test runs is listed in order, using the step's `description` (else a generated sentence). Steps that only act show `done`, `>>` (running now, in yellow) or `next`. Steps that check something (Assert, WaitUntil and the built-in checks of Poke, Dwell, Grab, Drag, Scale, Rotate, SetSlider and Scroll) turn into **PASS** with the measured value (`-> 2 holding, scale (0.3, 0.3, 0.3)`), or **FAIL** with expected versus actual; steps after a failure become `skip`. Checks the script verifies itself outside a job ("The screenshot file is a valid PNG") follow the steps and turn PASS as soon as the script confirms them. Long timelines scroll to keep the running step in view.
@@ -311,9 +312,9 @@ The three live suites (`test_mcp.py --live`, `test_interactions.py`, `test_relia
 - **Focus:** only the props (interactables and canvases) that the test uses are rendered; the others are hidden visually (`Renderer.forceRenderingOff`, canvas alpha). Colliders, enabled state and interaction are untouched, so hidden objects still behave exactly as before. The rig, hands and non-interactive scenery stay visible.
 - **Watch mode:** add `--watch` to slow a run down for a human. It caps the Editor frame rate (`--fps`, default 20) and pauses before and after every test (`--pause` seconds, default 1.5). Every step still receives the same frames of real input; only wall-clock time stretches.
 
-```powershell
-python -B Packages\com.localjoost.mrtkclad\Tools~\test_interactions.py --watch --fps 15 --pause 2
-python -B Packages\com.localjoost.mrtkclad\Tools~\test_mcp.py --live --watch
+```shell
+python -B Packages/com.localjoost.mrtkclad/Tools~/test_interactions.py --watch --fps 15 --pause 2
+python -B Packages/com.localjoost.mrtkclad/Tools~/test_mcp.py --live --watch
 ```
 
 Everything the stage changes (renderers, canvas groups, panel, camera viewport, highlight, frame rate) is restored at the end of the suite, on failure and when Play Mode stops. CLAD Screenshot steps taken while the panel is up render the camera's full view, without the panel. Pipeline's `game_view` capture shows the panel (screen source, or camera source on URP/HDRP).

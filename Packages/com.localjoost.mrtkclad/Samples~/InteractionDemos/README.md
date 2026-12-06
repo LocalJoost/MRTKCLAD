@@ -44,16 +44,10 @@ Every step has a `description`, so reports and live test cards read as plain sen
 
 Open `Scenes/InteractionDemos.unity` (`Scenes/InteractionDemos-MRTK3.unity` on MRTK 3.x, also in the command below) on its own (one XR rig at a time) and keep the Unity Editor running. Paths below assume Unity's default import location for this sample; adjust the version folder if yours differs.
 
-From the project folder, with the package's Python client (embedded package path shown; for a Git or OpenUPM install use `Library\PackageCache\com.localjoost.mrtkclad@<hash>\Tools~`):
+From the project folder, with the package's Python client (embedded package path shown; for a Git, OpenUPM or tarball install use `Library/PackageCache/com.localjoost.mrtkclad@<hash>/Tools~`; on macOS use `python3` if `python` is not on the path):
 
-```powershell
-python Packages\com.localjoost.mrtkclad\Tools~\run_sequences.py --scene "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Scenes/InteractionDemos.unity" --stop `
-  "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/buttons.json" `
-  "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/hands.json" `
-  "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/buttons-far.json" `
-  "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/hands-far.json" `
-  "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/hand-menu.json" `
-  "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/hand-gestures.json"
+```shell
+python Packages/com.localjoost.mrtkclad/Tools~/run_sequences.py --scene "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Scenes/InteractionDemos.unity" --stop "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/buttons.json" "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/hands.json" "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/buttons-far.json" "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/hands-far.json" "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/hand-menu.json" "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/hand-gestures.json"
 ```
 
 The runner enters Play mode, starts a CLAD session, prints every step as it passes, and on a failure prints the error and the path of an evidence screenshot. Reports and screenshots go to `Library/MRTKCLAD/Results`.
