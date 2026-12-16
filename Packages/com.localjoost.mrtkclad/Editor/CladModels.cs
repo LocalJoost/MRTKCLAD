@@ -68,13 +68,13 @@ namespace LocalJoost.MRTKCLAD
     {
         [CliArg("action", "Wait, Hand, Hands, HideHand, AimHand, Camera, MoveCamera, LookAt, Gaze, Poke, Pinch, PinchAmount, Release, Grab, Drag, Scale, Rotate, SetSlider, Scroll, Dwell, Speech, Screenshot, WaitUntil or Assert.", Required = true)]
         public CladAction Action { get; set; }
-        [CliArg("target", "#instanceId, text:Label, exact hierarchy path, unique object name, or unique path suffix such as Panel/Button.")]
+        [CliArg("target", "#instanceId, text:Label (exact), text~:part (substring), exact hierarchy path, unique object name, or unique path suffix such as Panel/Button.")]
         public string Target { get; set; }
         [CliArg("hand", "Left or Right.")]
         public CladHand Hand { get; set; } = CladHand.Right;
         [CliArg("position", "World position in metres. For MoveCamera this is a camera-relative delta.")]
         public CladVector Position { get; set; }
-        [CliArg("rotation", "World Euler rotation in degrees; omitted preserves the current orientation.")]
+        [CliArg("rotation", "World Euler rotation in degrees; omitted preserves the current orientation. For MoveCamera a turn relative to the camera: y yaws about world up, x pitches (positive looks down), z rolls.")]
         public CladVector Rotation { get; set; }
         [CliArg("shape", "MRTK hand shape (Poke, Open, Flat, Pinch, Grab...); omitted keeps the current shape and pinch amount.")]
         public HandshapeId? Shape { get; set; }
@@ -136,6 +136,10 @@ namespace LocalJoost.MRTKCLAD
         public float? SliderValue { get; set; }
         [CliArg("scrollPosition", "Assert/WaitUntil ScrollRect normalized position (x/y; z must be zero); Scroll's desired position.")]
         public CladVector ScrollPosition { get; set; }
+        [CliArg("viewDistance", "LookAt: walk to this many metres in front of the target (0.05-10), on the line from the current head position.")]
+        public float? ViewDistance { get; set; }
+        [CliArg("viewHeight", "LookAt with viewDistance: eye height above the target's position in metres (-5 to 5, default 0).")]
+        public float? ViewHeight { get; set; }
         [CliArg("description", "Optional plain-language note on what the step does or checks, for reports and live test cards; never changes behaviour.")]
         public string Description { get; set; }
 
@@ -154,8 +158,8 @@ namespace LocalJoost.MRTKCLAD
             [CladAction.HideHand] = new[] { nameof(Hand) },
             [CladAction.AimHand] = new[] { nameof(Hand), nameof(Target), nameof(Frames) },
             [CladAction.Camera] = new[] { nameof(Position), nameof(Rotation), nameof(Frames) },
-            [CladAction.MoveCamera] = new[] { nameof(Position), nameof(Frames) },
-            [CladAction.LookAt] = new[] { nameof(Target), nameof(Position), nameof(Frames) },
+            [CladAction.MoveCamera] = new[] { nameof(Position), nameof(Rotation), nameof(Frames) },
+            [CladAction.LookAt] = new[] { nameof(Target), nameof(Position), nameof(ViewDistance), nameof(ViewHeight), nameof(Frames) },
             [CladAction.Gaze] = new[] { nameof(Target), nameof(Position), nameof(Tracked), nameof(Frames), nameof(FollowHead) },
             [CladAction.Poke] = new[] { nameof(Target), nameof(Hand), nameof(Frames), nameof(Distance) },
             [CladAction.Pinch] = new[] { nameof(Hand), nameof(Frames) },
@@ -275,8 +279,12 @@ namespace LocalJoost.MRTKCLAD
                 throw new ArgumentException("Camera requires position or rotation.");
             if (Action == CladAction.Hand && Position == null && Rotation == null && !Shape.HasValue && !Anchor.HasValue && !Tracked.HasValue && !Amount.HasValue)
                 throw new ArgumentException("Hand requires position, rotation, shape, anchor, tracked or amount.");
-            if (Action == CladAction.MoveCamera && Position == null)
-                throw new ArgumentException("MoveCamera requires position (camera-relative delta).");
+            if (Action == CladAction.MoveCamera && Position == null && Rotation == null)
+                throw new ArgumentException("MoveCamera requires position (camera-relative delta) or rotation (relative turn).");
+            if (ViewDistance.HasValue && (!Finite(ViewDistance) || ViewDistance < 0.05f || ViewDistance > 10 || Position != null))
+                throw new ArgumentException("viewDistance must be from 0.05 to 10 metres and cannot be combined with position.");
+            if (ViewHeight.HasValue && (!ViewDistance.HasValue || !Finite(ViewHeight) || ViewHeight < -5 || ViewHeight > 5))
+                throw new ArgumentException("viewHeight requires viewDistance and must be from -5 to 5 metres.");
             if (Action == CladAction.Gaze && Tracked != false && FollowHead != true && Position == null && string.IsNullOrWhiteSpace(Target))
                 throw new ArgumentException("Gaze requires a target, a world point in position, followHead=true or tracked=false.");
             if ((Action == CladAction.Assert || Action == CladAction.WaitUntil) && !Exists.HasValue && !Active.HasValue && !Toggled.HasValue &&

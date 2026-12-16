@@ -1,6 +1,6 @@
 {
   "name": "com.localjoost.mrtkclad",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "MRTKCLAD",
   "description": "Lets a coding agent or test script drive real MRTK3 interactions in the Unity Editor: articulated hands, eye gaze, head, voice, assertions and screenshots, through Unity Pipeline commands and MCP. Requires MRTK3 (input, UX core and spatial manipulation) in the project; without it the package stays inactive.",
   "unity": "6000.0",

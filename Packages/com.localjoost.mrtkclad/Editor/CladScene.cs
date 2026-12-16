@@ -45,7 +45,7 @@ namespace LocalJoost.MRTKCLAD
         {
             if (string.IsNullOrWhiteSpace(target)) throw new ArgumentException("target cannot be empty.");
             GameObject[] matches;
-            if (target.StartsWith("text:", StringComparison.OrdinalIgnoreCase)) matches = CladDiscovery.TextTargets(target.Substring(5)).Take(2).ToArray();
+            if (TextSelector(target, out string text, out bool contains)) matches = CladDiscovery.TextTargets(text, contains).Take(2).ToArray();
             else if (target[0] == '#') matches = Objects().Where(o => "#" + o.GetInstanceID() == target).Take(1).ToArray();
             else
             {
@@ -68,12 +68,32 @@ namespace LocalJoost.MRTKCLAD
             return matches.FirstOrDefault();
         }
 
+        /// <summary>text:Label (exact) or text~:part (case-insensitive substring).</summary>
+        internal static bool TextSelector(string target, out string text, out bool contains)
+        {
+            contains = target.StartsWith("text~:", StringComparison.OrdinalIgnoreCase);
+            text = contains ? target.Substring(6) : target.StartsWith("text:", StringComparison.OrdinalIgnoreCase) ? target.Substring(5) : null;
+            return text != null;
+        }
+
+        /// <summary>
+        /// The interactable on <paramref name="target"/>. A text selector whose label has no interactable of its own falls back to
+        /// the single interactable beside it (<see cref="CladDiscovery.LabelOwner"/>).
+        /// </summary>
+        internal static T Interactable<T>(string target) where T : StatefulInteractable
+        {
+            var found = Find(target);
+            var own = found.GetComponent<T>();
+            if (own != null || !TextSelector(target, out _, out _) || found.GetComponent<StatefulInteractable>() != null) return own;
+            return CladDiscovery.LabelOwner(found) as T;
+        }
+
         /// <summary>Whether a previously resolved object still answers to the target, so repeated evaluation can skip a full scene search.</summary>
         internal static bool Matches(GameObject candidate, string target)
         {
             if (candidate == null || string.IsNullOrWhiteSpace(target)) return false;
-            if (target.StartsWith("text:", StringComparison.OrdinalIgnoreCase))
-                return CladDiscovery.Labels(candidate).Any(l => string.Equals(l, target.Substring(5), StringComparison.OrdinalIgnoreCase));
+            if (TextSelector(target, out string text, out bool contains))
+                return CladDiscovery.Labels(candidate).Any(l => CladDiscovery.TextMatches(l, text, contains));
             if (target[0] == '#') return "#" + candidate.GetInstanceID() == target;
             string path = Path(candidate);
             return path == target || candidate.name == target || target.Contains('/') && path.EndsWith("/" + target, StringComparison.Ordinal);
@@ -155,7 +175,7 @@ namespace LocalJoost.MRTKCLAD
             return new
             {
                 target = "#" + target.GetInstanceID(), path = Path(target), scene = target.scene.name,
-                active = target.activeInHierarchy, position = Vector(target.transform.position),
+                active = target.activeInHierarchy, visible = CladDiscovery.Visible(target), position = Vector(target.transform.position),
                 rotation = Vector(target.transform.eulerAngles), scale = Vector(target.transform.localScale),
                 labels = CladDiscovery.Labels(target), capabilities = CladDiscovery.Capabilities(target), geometry = CladDiscovery.Geometry(target),
                 sliderValue = slider == null ? (float?)null : slider.Value,

@@ -63,9 +63,14 @@ def main() -> None:
 		stage.show("Label and capability discovery resolves the owning button and contact geometry", label_focus,
 			purpose="Finding a button by its visible text must return the button itself, not its label, plus where a hand can touch it.",
 			checks=("Searching label 'CLAD Confirm' that can be poked finds exactly one object",
-				"text:CLAD Confirm resolves to that same button", "The button reports a grab contact point"))
+				"text:CLAD Confirm resolves to that same button", "The button reports a grab contact point",
+				"Searching label 'CLAD Confirm' alone returns only the button and its own text, not the containers above it"))
 		found = client.call("clad_inspect", {"label": "CLAD Confirm", "capability": "poke"})
 		assert found["total"] == 1, found
+		button = found["objects"][0]["path"]
+		everything = client.call("clad_inspect", {"label": "CLAD Confirm"})
+		# The test card itself shows the text in its check list
+		assert all(o["path"] == button or o["path"].startswith((button + "/", "CLAD Test Panel/")) for o in everything["objects"]), everything
 		label = client.call("clad_inspect", {"target": "text:CLAD Confirm"})
 		assert label["target"] == found["objects"][0]["target"] and label["geometry"]["grabContact"], label
 		check("Label and capability discovery resolves the owning button and contact geometry")
@@ -114,6 +119,55 @@ def main() -> None:
 			{"action": "WaitUntil", "target": "text:CLAD Confirm", "gazeHovered": True}, focus=label_focus,
 			purpose="The panel is removed while the eyes keep looking: the button must become gaze-hovered.",
 			checks=("Inspect reports a clear line of sight again",), setup=remove_occluder)
+		card_focus = ("CLAD Card Button A",)
+
+		def caption_discovery(job: dict) -> None:
+			caption = client.call("clad_inspect", {"target": "text:CLAD Card Caption"})
+			assert caption["visible"] is True and caption["path"].endswith("CLAD Card A/Caption"), caption
+			clipped = client.call("clad_inspect", {"label": "CLAD Card Caption", "visible": False})
+			assert clipped["total"] == 1 and clipped["objects"][0]["path"].endswith("CLAD Card B/Caption"), clipped
+			buttons = client.call("clad_inspect", {"filter": "CLAD Card List", "component": "StatefulInteractable"})
+			assert buttons["total"] == 2, buttons
+
+		run("A caption beside its button presses that button; a clipped duplicate is skipped",
+			{"action": "Camera", "position": v(0, 0, 0), "rotation": v(0, 0, 0)},
+			{"action": "Poke", "target": "text:CLAD Card Caption", "description": "Pressing the caption presses the button beside it, once"},
+			{"action": "Assert", "target": "CLAD Card Button A", "clicks": 1},
+			{"action": "Assert", "target": "CLAD Card Button B", "clicks": 0},
+			# Descriptions keep the caption off the test card, where text~: would match it too
+			{"action": "Poke", "target": "text~:card capt", "description": "Pressing again by part of the caption, ignoring case, finds the same button"},
+			{"action": "Assert", "target": "CLAD Card Button A", "clicks": 2}, focus=card_focus,
+			purpose="Two cards show the same caption next to (not on) their button; the second card is scrolled out of view. "
+				"text:Caption and text~:part must both press the visible card's button.",
+			checks=("Inspect reports the visible caption as visible", "The label filter finds the clipped caption with visible=false",
+				"The component filter matches the buttons through their StatefulInteractable base class"), verify=caption_discovery)
+		label_position = client.call("clad_inspect", {"target": targets["label"]})["position"]
+
+		def head_pose() -> tuple[dict, dict]:
+			camera = client.call("clad_status")["camera"]
+			return camera["position"], camera["rotation"]
+
+		def walked_up(job: dict) -> None:
+			position, _ = head_pose()
+			ahead = ((position["x"] - label_position["x"]) ** 2 + (position["z"] - label_position["z"]) ** 2) ** .5
+			assert abs(ahead - .3) < .005 and abs(position["y"] - label_position["y"] - .05) < .005, position
+
+		run("LookAt walks up to a target",
+			{"action": "Camera", "position": v(0, 0, 0), "rotation": v(0, 0, 0)},
+			{"action": "LookAt", "target": targets["label"], "viewDistance": .3, "viewHeight": .05}, focus=label_focus,
+			purpose="The head walks to 30 cm in front of the button, 5 cm above it, and faces it.",
+			checks=("The head stands 30 cm in front of the button and 5 cm above it",), verify=walked_up)
+		_, before = head_pose()
+
+		def turned(job: dict) -> None:
+			_, after = head_pose()
+			assert abs((after["y"] - before["y"] + 180) % 360 - 180 - 30) < .5, (before, after)
+
+		run("MoveCamera turns the head relative to where it looks",
+			{"action": "MoveCamera", "rotation": v(0, 30, 0)}, focus=label_focus,
+			purpose="The head turns 30 degrees to the right from where it was looking.",
+			checks=("The yaw grew by 30 degrees",), verify=turned)
+		client.call("clad_perform", {"step": {"action": "Camera", "position": v(0, 0, 0), "rotation": v(0, 0, 0)}, "wait": 10})
 		handle_focus = (targets["handle"],)
 
 		def smoothing(job: dict) -> None:
@@ -205,6 +259,13 @@ def main() -> None:
 			{"action": "Gaze", "position": v(0, 1, 1)}, focus=(base["dwell"],),
 			purpose="The dwell button moves while it is looked at: the eyes follow it and it must still click exactly once.",
 			setup=lambda: evaluate('LocalJoost.MRTKCLAD.Tests.CladAdvancedFixtures.MoveGazeTarget("CLAD Dwell Fixture"); return true;'))
+		run("Gaze dwell clicks when the eyes already rest on the target",
+			{"action": "Gaze", "target": base["dwell"]},
+			{"action": "Wait", "seconds": 1},
+			{"action": "Dwell", "target": base["dwell"], "seconds": 1.5},
+			{"action": "Gaze", "position": v(0, 1, 1)}, focus=(base["dwell"],),
+			purpose="MRTK dwells once per gaze hover. The eyes already rest on the button and it has clicked; Dwell must look away "
+				"and back so it clicks exactly once more.")
 		stage.show("Constraint failure retains expected/actual, failed step, pre-cleanup input, logs, native PNG and JSON report", constrained_focus, True,
 			purpose="Drags a cube that a constraint stops at x = 0.25 towards x = 0.35. The job must fail and keep everything needed to diagnose it.",
 			checks=("The job fails and ends the session", "Evidence names the failed step and its target",

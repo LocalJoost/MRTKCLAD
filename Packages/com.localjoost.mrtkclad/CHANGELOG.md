@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.1] - 2026-12-16
+
+All additions are optional; existing sequences behave as before.
+
+- Accepts prerelease MRTK 3.x builds (such as `3.3.0-development` from a fork) in the version gates.
+- Hand detection works on MRTK 3.x running on XR Interaction Toolkit 3.
+- `Dwell` clicks when the eyes already rest on its target: it looks away first, as MRTK dwells once per gaze hover.
+- `Scale`/`Rotate` grab the faces of a turned object instead of its edges, where bounds control handles sit.
+- `text~:part` selects by case-insensitive substring, next to exact `text:Label`.
+- Text selectors skip clipped text (other pages of a scrolled list) when several objects match.
+- Interacting steps on a text label without its own interactable use the single interactable beside it.
+- `LookAt` accepts `viewDistance` and `viewHeight` to walk up to a target.
+- `MoveCamera` accepts `rotation` for a relative turn.
+- `clad_inspect` reports `visible`, filters on `visible`, and matches `component` on base classes and interfaces.
+- `clad_inspect`'s `label` filter no longer returns every container above a matching text: only objects showing the text themselves and interactables or controls whose caption contains it.
+
 ## [1.0.0] - 2026-12-05
 
 First package release.

@@ -16,18 +16,65 @@ namespace LocalJoost.MRTKCLAD
 {
     internal static class CladDiscovery
     {
-        internal static IEnumerable<GameObject> TextTargets(string text)
+        /// <summary>
+        /// Objects showing <paramref name="text"/> (exact, or a substring with <paramref name="contains"/>), each resolved to its
+        /// owning interactable/control. When several match, those whose text is clipped away (other list pages) are left out.
+        /// </summary>
+        internal static IEnumerable<GameObject> TextTargets(string text, bool contains = false)
         {
             if (string.IsNullOrWhiteSpace(text)) throw new ArgumentException("text: requires a nonempty label.");
-            return CladScene.Objects().Where(o => OwnText(o).Any(t => string.Equals(t, text, StringComparison.OrdinalIgnoreCase)))
-                .Select(o => o.GetComponentInParent<XRBaseInteractable>(true)?.gameObject ??
-                    o.GetComponentInParent<Selectable>(true)?.gameObject ?? o).Distinct();
+            var matches = CladScene.Objects().Where(o => OwnText(o).Any(t => TextMatches(t, text, contains)))
+                .Select(o => (label: o, owner: o.GetComponentInParent<XRBaseInteractable>(true)?.gameObject ??
+                    o.GetComponentInParent<Selectable>(true)?.gameObject ?? o)).ToArray();
+            if (matches.Select(m => m.owner).Distinct().Count() > 1 && matches.Any(m => Visible(m.label)))
+                matches = matches.Where(m => Visible(m.label)).ToArray();
+            return matches.Select(m => m.owner).Distinct();
+        }
+
+        internal static bool TextMatches(string shown, string text, bool contains)
+        {
+            return contains ? shown.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0 : string.Equals(shown, text, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Active and, for UI, not clipped away by a RectMask2D or Mask (such as another page of a scrolled list).</summary>
+        internal static bool Visible(GameObject target)
+        {
+            if (!target.activeInHierarchy) return false;
+            if (!(target.transform is RectTransform rect)) return true;
+            Vector3 center = rect.TransformPoint(rect.rect.center);
+            return rect.GetComponentsInParent<RectMask2D>().Select(m => m.rectTransform)
+                .Concat(rect.GetComponentsInParent<Mask>().Where(m => m.enabled).Select(m => m.rectTransform))
+                .All(mask => mask.rect.Contains(mask.InverseTransformPoint(center)));
+        }
+
+        /// <summary>
+        /// The one active interactable that a label without its own belongs to: the label's nearest ancestor that contains exactly
+        /// one, as with a card whose caption sits beside its button. Null when the first ancestor with any contains several.
+        /// </summary>
+        internal static StatefulInteractable LabelOwner(GameObject label)
+        {
+            for (var parent = label.transform.parent; parent != null; parent = parent.parent)
+            {
+                var candidates = parent.GetComponentsInChildren<StatefulInteractable>().Where(i => i.isActiveAndEnabled).Take(2).ToArray();
+                if (candidates.Length > 0) return candidates.Length == 1 ? candidates[0] : null;
+            }
+            return null;
         }
 
         private static IEnumerable<string> OwnText(GameObject target)
         {
             return target.GetComponents<TMP_Text>().Select(t => t.text)
                 .Concat(target.GetComponents<Text>().Select(t => t.text)).Where(t => !string.IsNullOrEmpty(t));
+        }
+
+        /// <summary>
+        /// Whether the object shows text containing <paramref name="label"/> itself or, for an interactable or UI control, in its
+        /// caption. Plain containers do not match on the texts below them.
+        /// </summary>
+        internal static bool ShowsLabel(GameObject target, string label)
+        {
+            bool control = target.GetComponent<XRBaseInteractable>() != null || target.GetComponent<Selectable>() != null;
+            return (control ? Labels(target) : OwnText(target)).Any(t => TextMatches(t, label, true));
         }
 
         internal static string[] Labels(GameObject target)

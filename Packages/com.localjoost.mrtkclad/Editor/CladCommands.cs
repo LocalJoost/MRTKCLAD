@@ -29,27 +29,35 @@ namespace LocalJoost.MRTKCLAD
         [CliGroupCommand(Group, "Read CLAD session, world camera/hand poses and latest job status. No mutation.", Name = "clad_status")]
         public static object Status() => CladSession.Status();
 
-        [CliGroupCommand(Group, "Inspect targets, labels, capabilities, bounds/contact points and interaction state. Supports exact text:Label targets and paginated label/component/capability filters.", Name = "clad_inspect")]
+        [CliGroupCommand(Group, "Inspect targets, labels, capabilities, visibility, bounds/contact points and interaction state. Supports text:Label and text~:part targets and paginated label/component/capability/visible filters.", Name = "clad_inspect")]
         public static object Inspect(string target = null, string filter = null, int offset = 0, int limit = 50,
-            string label = null, string component = null, string capability = null)
+            string label = null, string component = null, string capability = null, bool? visible = null)
         {
             if (offset < 0 || limit < 1 || limit > 200) throw new ArgumentException("offset must be nonnegative and limit 1-200.");
             string[] capabilities = { "interactable", "poke", "grab", "drag", "slider", "scroll", "speech", "dwell" };
             if (capability != null && !capabilities.Contains(capability)) throw new ArgumentException("Unknown capability: " + capability);
             if (!string.IsNullOrWhiteSpace(target))
             {
-                if (filter != null || label != null || component != null || capability != null)
+                if (filter != null || label != null || component != null || capability != null || visible != null)
                     throw new ArgumentException("Use an exact target or discovery filters, not both.");
                 return CladScene.Describe(CladScene.Find(target));
             }
             var objects = CladScene.Objects()
                 .Where(o => string.IsNullOrEmpty(filter) || CladScene.Path(o).IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
-                .Where(o => label == null || CladDiscovery.Labels(o).Any(t => t.IndexOf(label, StringComparison.OrdinalIgnoreCase) >= 0))
-                .Where(o => component == null || o.GetComponents<Component>().Any(c => c != null &&
-                    (c.GetType().Name == component || c.GetType().FullName == component)))
+                .Where(o => label == null || CladDiscovery.ShowsLabel(o, label))
+                .Where(o => component == null || o.GetComponents<Component>().Any(c => c != null && IsType(c.GetType(), component)))
                 .Where(o => capability == null || CladDiscovery.Capabilities(o).Contains(capability))
+                .Where(o => visible == null || CladDiscovery.Visible(o) == visible)
                 .OrderBy(CladScene.Path, StringComparer.Ordinal).ThenBy(o => o.GetInstanceID()).ToArray();
             return new { total = objects.Length, offset, objects = objects.Skip(offset).Take(limit).Select(CladScene.Describe).ToArray() };
+        }
+
+        /// <summary>The type, one of its base classes or one of its interfaces has this short or full name.</summary>
+        private static bool IsType(Type type, string name)
+        {
+            for (var t = type; t != null; t = t.BaseType)
+                if (t.Name == name || t.FullName == name) return true;
+            return type.GetInterfaces().Any(i => i.Name == name || i.FullName == name);
         }
 
         private const string WaitHelp = "Seconds (0-55) to wait for the job to finish before returning; 0 returns at once. The returned job may still be running: then poll clad_job.";
@@ -78,7 +86,7 @@ namespace LocalJoost.MRTKCLAD
         }
 
         [CliGroupCommand(Group, "Replay a JSON sequence file. A path starting with Assets/ is relative to the project, one starting with Packages/com.localjoost.mrtkclad/ to the installed package (tests and imported samples), anything else to Assets/MRTKCLAD/Sequences. Returns a job; pass wait to block until it finishes, else poll clad_job.", Name = "clad_run_file")]
-        public static Task<CladJob> RunFile([CliArg("path", "Relative .json path, e.g. smoke.json, Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/buttons.json.", Required = true)] string path,
+        public static Task<CladJob> RunFile([CliArg("path", "Relative .json path, e.g. smoke.json, Assets/Samples/MRTKCLAD/1.0.1/Interaction Demos/Sequences/buttons.json.", Required = true)] string path,
             [CliArg("wait", WaitHelp)] double wait = 0)
         {
             return Submit(LoadSequence(path), wait);

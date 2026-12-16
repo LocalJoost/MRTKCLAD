@@ -1,7 +1,7 @@
 """Run MRTKCLAD sequence files and print each step as it passes.
 
-	python run_sequences.py "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Sequences/buttons.json"
-	python run_sequences.py --scene "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos/Scenes/InteractionDemos.unity" --stop <sequences...>
+	python run_sequences.py "Assets/Samples/MRTKCLAD/1.0.1/Interaction Demos/Sequences/buttons.json"
+	python run_sequences.py --scene "Assets/Samples/MRTKCLAD/1.0.1/Interaction Demos/Scenes/InteractionDemos.unity" --stop <sequences...>
 
 Without --scene the Editor must already be in Play mode. With --scene, a Play session that is already running is reused as it is
 (a warning says so when it has a different scene open); stop Play mode first for a freshly loaded scene. A CLAD session is started whenever none is active (a failed sequence ends its

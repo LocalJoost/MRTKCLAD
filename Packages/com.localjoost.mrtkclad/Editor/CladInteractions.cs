@@ -63,7 +63,7 @@ namespace LocalJoost.MRTKCLAD
 
         private static StatefulInteractable Target(string name)
         {
-            var target = CladScene.Find(name).GetComponent<StatefulInteractable>();
+            var target = CladScene.Interactable<StatefulInteractable>(name);
             if (target == null || !target.isActiveAndEnabled)
                 throw new InvalidOperationException("Interaction requires an active StatefulInteractable on the exact target: " + name);
             return target;
@@ -178,6 +178,15 @@ namespace LocalJoost.MRTKCLAD
             {
                 CladSession.EyeTracked = true;
                 CladSession.EyesFollowHead = false;
+                // MRTK dwells once per gaze hover: eyes already resting on the target must leave it first.
+                double away = Time.timeAsDouble + 1;
+                while ((bool)target.IsGazeHovered && Time.timeAsDouble < away)
+                {
+                    CladSession.Eyes = new Pose(CladSession.Head.position, Quaternion.LookRotation(Vector3.down, Vector3.forward));
+                    yield return null;
+                }
+                if ((bool)target.IsGazeHovered)
+                    throw new InvalidOperationException("Dwell could not look away from the target to start a new gaze hover: " + step.Target);
                 double end = Time.timeAsDouble + (step.Seconds ?? 3);
                 while (Time.timeAsDouble < end)
                 {
@@ -234,7 +243,7 @@ namespace LocalJoost.MRTKCLAD
             if (manipulation == null) throw new InvalidOperationException(step.Action + " requires an ObjectManipulator on the target: " + step.Target);
             var host = manipulation.HostTransform;
             var collider = CladDiscovery.PrimaryCollider(target.gameObject);
-            Vector3 right = CladSession.Head.rotation * Vector3.right;
+            Vector3 right = SideAxis(collider.transform, CladSession.Head.rotation * Vector3.right);
             // Each hand pinches just outside the side it approaches, so neither disappears into the object.
             Vector3 left = CladDiscovery.Surface(collider, -right);
             Vector3 rightContact = CladDiscovery.Surface(collider, right);
@@ -271,6 +280,16 @@ namespace LocalJoost.MRTKCLAD
             yield return CladRunner.Frames(step.SettleFrames);
             expectation.StableSeconds = step.StableSeconds;
             yield return CladConditions.Wait(expectation, host);
+        }
+
+        /// <summary>
+        /// The collider axis closest to the head's right, pointing right. Pinching the centres of those faces keeps
+        /// the hands off the edges and corners of a turned object, where bounds control handles sit.
+        /// </summary>
+        private static Vector3 SideAxis(Transform frame, Vector3 headRight)
+        {
+            var axis = new[] { frame.right, frame.up, frame.forward }.OrderByDescending(a => Mathf.Abs(Vector3.Dot(a, headRight))).First();
+            return Vector3.Dot(axis, headRight) < 0 ? -axis : axis;
         }
 
         /// <summary>Near-grab the slider handle and move it along the track to the requested value.</summary>

@@ -273,10 +273,22 @@ namespace LocalJoost.MRTKCLAD
                 case CladAction.MoveCamera:
                 case CladAction.LookAt:
                     var start = CladSession.Head;
-                    var position = step.Action == CladAction.MoveCamera ? start.position + start.rotation * step.Position.Value()
+                    var position = step.Action == CladAction.MoveCamera ? start.position + start.rotation * (step.Position?.Value() ?? Vector3.zero)
                         : step.Position?.Value() ?? start.position;
-                    var rotation = step.Action == CladAction.LookAt ? Look(position, CladScene.Find(step.Target).transform.position)
-                        : step.Rotation == null ? start.rotation : Quaternion.Euler(step.Rotation.Value());
+                    Quaternion rotation;
+                    if (step.Action == CladAction.LookAt)
+                    {
+                        Vector3 focus = CladScene.Find(step.Target).transform.position;
+                        if (step.ViewDistance.HasValue) position = ViewPoint(start, focus, step.ViewDistance.Value, step.ViewHeight ?? 0);
+                        rotation = Look(position, focus);
+                    }
+                    else if (step.Rotation == null) rotation = start.rotation;
+                    else if (step.Action == CladAction.MoveCamera)
+                    {
+                        Vector3 turn = step.Rotation.Value();
+                        rotation = Quaternion.AngleAxis(turn.y, Vector3.up) * start.rotation * Quaternion.Euler(turn.x, 0, turn.z);
+                    }
+                    else rotation = Quaternion.Euler(step.Rotation.Value());
                     for (int i = 1; i <= step.Frames; i++)
                     {
                         float t = i / (float)step.Frames;
@@ -312,12 +324,21 @@ namespace LocalJoost.MRTKCLAD
             yield return Frames(step.SettleFrames);
         }
 
+        /// <summary>A point <paramref name="distance"/> in front of <paramref name="focus"/>, approached horizontally from the head.</summary>
+        private static Vector3 ViewPoint(Pose head, Vector3 focus, float distance, float height)
+        {
+            Vector3 toward = Vector3.ProjectOnPlane(focus - head.position, Vector3.up);
+            if (toward.sqrMagnitude < 0.000001f) toward = Vector3.ProjectOnPlane(head.rotation * Vector3.forward, Vector3.up);
+            if (toward.sqrMagnitude < 0.000001f) toward = Vector3.forward;
+            return focus - toward.normalized * distance + Vector3.up * height;
+        }
+
         private static IEnumerator Poke(CladStep step, CladSession.HandState hand)
         {
-            var target = CladScene.Find(step.Target);
-            var button = target.GetComponent<PressableButton>();
+            var button = CladScene.Interactable<PressableButton>(step.Target);
             if (button == null || !button.isActiveAndEnabled)
-                throw new InvalidOperationException("Poke requires an active PressableButton on the exact target.");
+                throw new InvalidOperationException("Poke requires an active PressableButton on the exact target, or on the one button beside a text: label.");
+            var target = button.gameObject;
             int clicksBefore = CladScene.Clicks(button);
             Vector3 front = CladScene.ButtonPoint(button, button.StartPushPlane);
             Vector3 back = CladScene.ButtonPoint(button, button.EndPushPlane);

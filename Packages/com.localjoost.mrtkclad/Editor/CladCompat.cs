@@ -1,6 +1,6 @@
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
-#if !MRTKCLAD_XRI3
+#if MRTKCLAD_MRTK3
 using MixedReality.Toolkit;
 #endif
 
@@ -22,10 +22,15 @@ namespace LocalJoost.MRTKCLAD
         /// <summary>Whether <paramref name="interactor"/> belongs to the given hand.</summary>
         internal static bool IsHand(IXRInteractor interactor, CladHand hand)
         {
+#if MRTKCLAD_MRTK3
+            // MRTK 3.x reports the hand through IHandedInteractor, also when it runs on XR Interaction Toolkit 3
+            if (interactor is IHandedInteractor handed)
+                return handed.Handedness == (hand == CladHand.Left ? Handedness.Left : Handedness.Right);
+#endif
 #if MRTKCLAD_XRI3
             return interactor.handedness == (hand == CladHand.Left ? InteractorHandedness.Left : InteractorHandedness.Right);
 #else
-            return interactor is IHandedInteractor handed && handed.Handedness == (hand == CladHand.Left ? Handedness.Left : Handedness.Right);
+            return false;
 #endif
         }
     }

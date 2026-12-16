@@ -21,7 +21,7 @@ namespace LocalJoost.MRTKCLAD.Dev
     /// </summary>
     public static class SampleSceneBuilder
     {
-        public const string SampleRoot = "Assets/Samples/MRTKCLAD/1.0.0/Interaction Demos";
+        public const string SampleRoot = "Assets/Samples/MRTKCLAD/1.0.1/Interaction Demos";
         public const string ScenePath = SampleRoot + "/Scenes/InteractionDemos.unity";
         public const string Mrtk3ScenePath = SampleRoot + "/Scenes/InteractionDemos-MRTK3.unity";
         private const string MaterialRoot = SampleRoot + "/Materials";

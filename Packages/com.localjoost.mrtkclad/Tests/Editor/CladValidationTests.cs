@@ -39,6 +39,71 @@ namespace LocalJoost.MRTKCLAD.Tests
             Assert.Throws<ArgumentException>(() => new CladStep { Action = action }.Validate());
         }
 
+        [Test]
+        public void AcceptsMoveCameraTurnWithoutPosition()
+        {
+            Assert.DoesNotThrow(() => new CladStep { Action = CladAction.MoveCamera, Rotation = new CladVector { Y = 30 } }.Validate());
+        }
+
+        [Test]
+        public void AcceptsLookAtViewDistance()
+        {
+            Assert.DoesNotThrow(() => new CladStep { Action = CladAction.LookAt, Target = "Cube", ViewDistance = 0.4f, ViewHeight = 0.1f }.Validate());
+        }
+
+        [TestCase(0.01f)]
+        [TestCase(11f)]
+        [TestCase(float.NaN)]
+        public void RejectsInvalidViewDistance(float distance)
+        {
+            Assert.Throws<ArgumentException>(() => new CladStep { Action = CladAction.LookAt, Target = "Cube", ViewDistance = distance }.Validate());
+        }
+
+        [Test]
+        public void RejectsViewDistanceWithPosition()
+        {
+            Assert.Throws<ArgumentException>(() => new CladStep { Action = CladAction.LookAt, Target = "Cube", ViewDistance = 0.4f, Position = new CladVector() }.Validate());
+        }
+
+        [Test]
+        public void RejectsViewHeightWithoutViewDistance()
+        {
+            Assert.Throws<ArgumentException>(() => new CladStep { Action = CladAction.LookAt, Target = "Cube", ViewHeight = 0.1f }.Validate());
+        }
+
+        [TestCase(CladAction.Camera)]
+        [TestCase(CladAction.Poke)]
+        public void RejectsViewDistanceOutsideLookAt(CladAction action)
+        {
+            Assert.Throws<ArgumentException>(() => new CladStep { Action = action, Target = "Cube", Position = new CladVector(), ViewDistance = 0.4f }.Validate());
+        }
+
+        [TestCase("text:OK", "OK", false)]
+        [TestCase("TEXT:Ok", "Ok", false)]
+        [TestCase("text~:Patient", "Patient", true)]
+        public void ParsesTextSelectors(string target, string text, bool contains)
+        {
+            Assert.IsTrue(CladScene.TextSelector(target, out var parsed, out var parsedContains));
+            Assert.AreEqual(text, parsed);
+            Assert.AreEqual(contains, parsedContains);
+        }
+
+        [TestCase("Panel/Button")]
+        [TestCase("#123")]
+        [TestCase("textual")]
+        public void IgnoresNonTextTargets(string target)
+        {
+            Assert.IsFalse(CladScene.TextSelector(target, out _, out _));
+        }
+
+        [TestCase("Patient 12", "patient", true, true)]
+        [TestCase("Patient 12", "patient", false, false)]
+        [TestCase("ok", "OK", false, true)]
+        public void MatchesText(string shown, string text, bool contains, bool expected)
+        {
+            Assert.AreEqual(expected, CladDiscovery.TextMatches(shown, text, contains));
+        }
+
         [TestCase(float.NaN)]
         [TestCase(float.PositiveInfinity)]
         [TestCase(float.NegativeInfinity)]

@@ -66,6 +66,9 @@ namespace LocalJoost.MRTKCLAD.Tests
                 }
                 foreach (var text in texts) text.text = "CLAD Confirm";
 
+                var cards = CardList(source);
+                Created.Add(cards);
+
                 var sliderParent = new GameObject("CLAD Slider Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
                 Created.Add(sliderParent);
                 sliderParent.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
@@ -90,10 +93,53 @@ namespace LocalJoost.MRTKCLAD.Tests
                 scroll.name = "CLAD Scroll Fixture";
                 scroll.ScrollRect.inertia = false;
                 scrolling.SetActive(false);
-                return new { handle = child.name, host = host.name, constrained = constrained.name, label = labelled.name,
+                return new { handle = child.name, host = host.name, constrained = constrained.name, label = labelled.name, cards = cards.name,
                     slider = slider.name, sliderParent = sliderParent.name, scroll = scroll.name, scrollParent = scrolling.name };
             }
             catch { Cleanup(); throw; }
+        }
+
+        /// <summary>
+        /// A paged list as apps build it: two cards whose caption sits beside the button instead of on it, the same caption on
+        /// both, and the second card scrolled out of the RectMask2D viewport.
+        /// </summary>
+        private static GameObject CardList(GameObject buttonSource)
+        {
+            var canvas = new GameObject("CLAD Card List", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+            var canvasRect = (RectTransform)canvas.transform;
+            canvasRect.sizeDelta = new Vector2(200, 300);
+            canvasRect.localScale = Vector3.one * .001f;
+            canvasRect.position = new Vector3(-.4f, 0, .7f);
+            var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+            var viewportRect = (RectTransform)viewport.transform;
+            viewportRect.SetParent(canvasRect, false);
+            viewportRect.sizeDelta = new Vector2(200, 120);
+            viewportRect.anchoredPosition = new Vector2(0, 80);
+            Card(viewportRect, "CLAD Card A", Vector2.zero, buttonSource);
+            Card(viewportRect, "CLAD Card B", new Vector2(0, -150), buttonSource);
+            return canvas;
+        }
+
+        private static void Card(RectTransform viewport, string name, Vector2 position, GameObject buttonSource)
+        {
+            var card = new GameObject(name, typeof(RectTransform));
+            var cardRect = (RectTransform)card.transform;
+            cardRect.SetParent(viewport, false);
+            cardRect.sizeDelta = new Vector2(180, 100);
+            cardRect.anchoredPosition = position;
+            var caption = new GameObject("Caption", typeof(RectTransform), typeof(TextMeshProUGUI));
+            var captionRect = (RectTransform)caption.transform;
+            captionRect.SetParent(cardRect, false);
+            captionRect.sizeDelta = new Vector2(180, 30);
+            captionRect.anchoredPosition = new Vector2(0, 30);
+            var text = caption.GetComponent<TextMeshProUGUI>();
+            text.text = "CLAD Card Caption";
+            text.fontSize = 18;
+            var button = UnityEngine.Object.Instantiate(buttonSource, cardRect.position + Vector3.down * .015f, buttonSource.transform.rotation);
+            button.name = name.Replace("Card", "Card Button");
+            foreach (var label in button.GetComponentsInChildren<TMP_Text>(true)) label.text = "";
+            button.transform.SetParent(cardRect, true);
         }
 
         private static GameObject InstantiatePrefab(string guid)
